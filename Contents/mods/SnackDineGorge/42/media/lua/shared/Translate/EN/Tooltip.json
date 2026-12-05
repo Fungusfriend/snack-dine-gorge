@@ -1,4 +1,4 @@
 {
-    "Tooltip_SnackDineGorge_EatsPercent": "Eats about %1% of what is left.",
-    "Tooltip_SnackDineGorge_EatsAll": "Eats all of it."
+    "Tooltip_SnackDineGorge_Hunger": "Hunger: -%1",
+    "Tooltip_SnackDineGorge_HungerAll": "Hunger: -%1 (all of it)"
 }

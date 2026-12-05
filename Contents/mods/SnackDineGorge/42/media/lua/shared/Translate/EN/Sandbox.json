@@ -1,0 +1,9 @@
+{
+    "Sandbox_SnackDineGorge": "Snack, Dine, Gorge",
+    "Sandbox_SnackDineGorge_SnackMax": "Snack limit (hunger points)",
+    "Sandbox_SnackDineGorge_SnackMax_tooltip": "The most hunger a Snack takes away. A Snack eats enough to drop the hunger moodle one level, but never more than this. 0 removes the limit.",
+    "Sandbox_SnackDineGorge_GorgeTarget": "Gorge until",
+    "Sandbox_SnackDineGorge_GorgeTarget_tooltip": "How full Gorge (Chug, for food you drink) makes you. You can't start eating once you're Stuffed, so Full to Bursting is only reachable in one big bite.",
+    "Sandbox_SnackDineGorge_GorgeTarget_option1": "Stuffed",
+    "Sandbox_SnackDineGorge_GorgeTarget_option2": "Full to Bursting"
+}

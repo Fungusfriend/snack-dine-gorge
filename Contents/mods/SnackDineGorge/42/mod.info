@@ -1,0 +1,4 @@
+name=Snack, Dine, Gorge
+id=SnackDineGorge
+description=Replaces the All / 1/2 / 1/4 eat options with Gorge, Dine and Snack, which eat however much a goal takes: until Stuffed, until Satiated, or one hunger moodle less.
+versionMin=42.0.0

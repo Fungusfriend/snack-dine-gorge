@@ -1,0 +1,19 @@
+VERSION = 1,
+
+option SnackDineGorge.SnackMax = {
+	type = integer,
+	default = 10,
+	min = 0,
+	max = 100,
+	page = SnackDineGorge,
+	translation = SnackDineGorge_SnackMax,
+}
+
+option SnackDineGorge.GorgeTarget = {
+	type = enum,
+	numValues = 2,
+	default = 1,
+	page = SnackDineGorge,
+	translation = SnackDineGorge_GorgeTarget,
+	valueTranslation = SnackDineGorge_GorgeTarget,
+}

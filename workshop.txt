@@ -1,0 +1,15 @@
+version=1
+title=Snack, Dine, Gorge
+description=Replaces the All / 1/2 / 1/4 eat options with options that eat however much it takes:
+description=
+description=- Gorge: eat until Stuffed (or Full to Bursting, as a sandbox option), or the whole thing if that isn't enough
+description=- Dine: eat until you're no longer hungry, which makes you Satiated
+description=- Snack: eat enough to drop the hunger moodle one level (at most 10 hunger)
+description=
+description=Options that would eat the same amount as the one above are hidden. When the whole item fits within your hunger, Gorge is called Consume.
+description=
+description=Food you drink (canned milk, hot drinks) uses the words Chug, Gulp and Sip instead.
+description=
+description=Companion to Sip, Gulp, Chug. Works with or without it. Build 42.
+tags=Build 42
+visibility=public

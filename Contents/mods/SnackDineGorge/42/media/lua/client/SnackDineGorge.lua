@@ -14,11 +14,20 @@
     At hunger 0 with the timer already past Dine's target, Dine and Snack don't apply, so
     Gorge also gets a smaller Light Gorge (middle of Stuffed); for drinks, Chug and
     Light Chug.
+    Taste is always listed last: 1 displayed hunger point over a long eat (3 eating loops), for
+    roleplay. Its action, SnackDineGorgeTasteAction, is in shared so a server agrees on the time.
 
     The vanilla menu builder still decides whether eating is allowed at all (already
     Stuffed, nothing to eat, opening recipe unavailable, ...). We only rebuild its submenu
     afterwards, from OnFillInventoryObjectContextMenu, which vanilla fires at the end of
     ISInventoryPaneContextMenu.createMenu.
+
+    Open and Eat (unopened cans): portions are measured on the item the opening recipe
+    creates. Vanilla eats that item through the recipe's OnCreate (RecipeCodeOnCreate.openAndEat),
+    which in single player passes eatPercentage / 100 as a whole number, so anything under 100%
+    eats nothing (vanilla's own 1/2 and 1/4 included). In single player we run the recipe with
+    no eat percentage and queue the eat on the created item ourselves; in multiplayer the
+    server's route divides correctly, so we keep vanilla's.
 
     Companion to Sip, Gulp, Chug, which does the same for the Drink submenu of fluid
     containers. Neither mod needs the other, and they touch different menus.
@@ -46,6 +55,7 @@
 
 require "ISUI/ISInventoryPaneContextMenu"
 require "TimedActions/ISEatFoodAction"
+require "TimedActions/SnackDineGorgeTasteAction"
 
 SnackDineGorge = SnackDineGorge or {}
 
@@ -117,7 +127,9 @@ local function estimateEatTicks(playerObj, food, percentage)
 end
 
 -- Hunger each option should take off, or nil when the option makes no sense right now.
-function SnackDineGorge.computeBites(playerObj, food)
+-- leadTicks: time spent before eating starts (opening the can), when the timer also counts down.
+function SnackDineGorge.computeBites(playerObj, food, leadTicks)
+    leadTicks = leadTicks or 0
     local hunger = playerObj:getStats():get(CharacterStat.HUNGER)
     local bodyDamage = playerObj:getBodyDamage()
     local bites = { hunger = hunger }
@@ -152,7 +164,7 @@ function SnackDineGorge.computeBites(playerObj, food)
         local function needed(timerAtEnd) return (targetAt - timerAtEnd) / perHunger end
         -- First guess ignores the countdown while eating; then correct for it.
         local guess = math.max(toZero, needed(timer), MIN_BITE)
-        local ticks = estimateEatTicks(playerObj, food, eatArgument(food, fractionOfLeft(food, guess)))
+        local ticks = leadTicks + estimateEatTicks(playerObj, food, eatArgument(food, fractionOfLeft(food, guess)))
         return needed(math.max(0, timer - ticks))
     end
 
@@ -195,18 +207,53 @@ function SnackDineGorge.computeBites(playerObj, food)
     bites.wellFedTop = standard * WELL_FED_TOP_MULTIPLE
     function bites.timerAfter(eaten)
         if perHunger <= 0 then return 0 end
-        local ticks = estimateEatTicks(playerObj, food, eatArgument(food, fractionOfLeft(food, eaten)))
+        local ticks = leadTicks + estimateEatTicks(playerObj, food, eatArgument(food, fractionOfLeft(food, eaten)))
         return math.min(HEALTH_FROM_FOOD_TIMER_MAX, math.max(0, timer - ticks) + eaten * perHunger)
     end
 
     return bites
 end
 
--- Tooltip shows the hunger points the option eats from the item (effective hunger x 100,
--- rounded, at least 1), in the same "Hunger: -N" form as the item's own tooltip.
+-- Round to the nearest 32-bit float, as Java float arithmetic does. (Lua numbers are doubles;
+-- the product of a float and 100 is exact in a double, so this reproduces Java's result.)
+local function toFloat(x)
+    if x == 0 then return 0 end
+    local a = math.abs(x)
+    local e = math.floor(math.log(a) / math.log(2))
+    if 2 ^ e > a then e = e - 1 elseif 2 ^ (e + 1) <= a then e = e + 1 end
+    local ulp = 2 ^ (e - 23)
+    -- Round half to even, like Java.
+    local q = a / ulp
+    local whole = math.floor(q)
+    local rest = q - whole
+    if rest > 0.5 or (rest == 0.5 and whole % 2 == 1) then whole = whole + 1 end
+    local r = whole * ulp
+    if x < 0 then return -r end
+    return r
+end
+
+-- Hunger points the game shows for an item with `hunger` effective hunger left (positive):
+-- Food.DoTooltip does (int)(getHungerChange() * 100) in float, which drops the fraction.
+local function shownPoints(hunger)
+    return math.floor(toFloat(hunger * 100))
+end
+
+-- Whether eating `fraction` of what is left finishes the item. Eat() eats the rest too when
+-- less than 1 hunger point would be left: hungChange * (1 - f) > -0.01, on the raw hungChange.
+local function finishesItem(food, fraction)
+    if fraction >= 1 then return true end
+    return math.abs(food:getHungChange()) * (1 - fraction) < 0.01
+end
+
+-- Tooltip shows how far the option takes the item's hunger down, as the game displays it
+-- (at least 1), in the same "Hunger: -N" form as the item's own tooltip.
 local function addTooltip(option, food, fraction)
     local tooltip = ISInventoryPaneContextMenu.addToolTip()
-    local points = tostring(math.max(1, math.floor(fraction * hungerLeft(food) * 100 + 0.5)))
+    if finishesItem(food, fraction) then fraction = 1 end
+    local left = hungerLeft(food)
+    local after = 0
+    if fraction < 1 then after = toFloat(left * (1 - fraction)) end
+    local points = tostring(math.max(1, shownPoints(left) - shownPoints(after)))
     if fraction >= 1 then
         tooltip.description = getText("Tooltip_SnackDineGorge_HungerAll", points)
     else
@@ -240,10 +287,134 @@ local function isDrink(food)
     return food:getCustomMenuOption() == getText("ContextMenu_Drink")
 end
 
-function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, openingRecipe)
-    local bites = SnackDineGorge.computeBites(playerObj, food)
+-- Open and Eat ---------------------------------------------------------------------------
+
+-- A fresh copy of the item the opening recipe would create from `food` (e.g. Canned Chili
+-- -> opened Canned Chili), to measure portions on. nil if it can't be worked out.
+function SnackDineGorge.openedItem(playerObj, food, recipe)
+    local ok, item = pcall(function()
+        local logic = HandcraftLogic.new(playerObj, nil, nil)
+        logic:setContainers(ISInventoryPaneContextMenu.getContainers(playerObj))
+        logic:setRecipeFromContextClick(recipe, food)
+        local data = logic:getRecipeData()
+        local outputs = recipe:getOutputs()
+        for i = 0, outputs:size() - 1 do
+            local script = outputs:get(i):getItem(data)
+            if script then
+                local created = instanceItem(script:getFullName())
+                if created and instanceof(created, "Food") then return created end
+            end
+        end
+    end)
+    if ok then return item end
+    return nil
+end
+
+-- Ticks the opening action takes (ISHandcraftAction:getDuration), during which the health
+-- from food timer keeps counting down.
+local function openingTicks(playerObj, recipe)
+    local ok, ticks = pcall(function() return recipe:getTime(playerObj) * 5 end)
+    if ok and type(ticks) == "number" and ticks > 0 then return ticks end
+    return 0
+end
+
+-- Make a queued opening action eat `percentage` of the item it creates, right after it.
+-- newEat builds the eat action (ISEatFoodAction.new, or Taste's while asTaste runs).
+local function eatCreatedItem(action, percentage, newEat)
+    local basePerformRecipe = action.performRecipe
+    action.performRecipe = function(self)
+        basePerformRecipe(self)
+        local data = self.logic and self.logic:getRecipeData()
+        local created = data and data:getAllCreatedItems()
+        if not created then return end
+        for i = 0, created:size() - 1 do
+            local item = created:get(i)
+            if instanceof(item, "Food") then
+                self:addAfter(newEat(ISEatFoodAction, self.character, item, percentage))
+                return
+            end
+        end
+    end
+end
+
+-- Newest queued opening action for this player that we haven't hooked yet.
+local function findOpeningAction(playerObj)
+    local queue = ISTimedActionQueue.getTimedActionQueue(playerObj).queue
+    for i = #queue, 1, -1 do
+        local action = queue[i]
+        if action.Type == "ISHandcraftAction" and not action.snackDineGorgeEat then
+            return action
+        end
+    end
+end
+
+-- Option callback for Open and Eat. Vanilla's eatItem still does the preparation (moving the
+-- item, taking off a mask, putting it back on afterwards); we only swap the recipe step.
+function SnackDineGorge.onOpenAndEat(items, percentage, player, openingRecipe, eatPercentage)
+    local onEat = ISInventoryPaneContextMenu.onEatItems
+    if isClient() then
+        -- Multiplayer: the server's openAndEat sends eatPercentage / 100.0, which works.
+        return onEat(items, percentage, player, openingRecipe, eatPercentage)
+    end
+
+    local playerObj = getSpecificPlayer(player)
+    local newEat = ISEatFoodAction.new -- Taste's, when called through asTaste
+    local vanillaOnNewCraft = ISInventoryPaneContextMenu.OnNewCraft
+    ISInventoryPaneContextMenu.OnNewCraft = function(selectedItem, recipe, p, all, _)
+        -- No eat percentage: the recipe only opens the can.
+        vanillaOnNewCraft(selectedItem, recipe, p, all, nil)
+        local action = playerObj and findOpeningAction(playerObj)
+        if action then
+            action.snackDineGorgeEat = true
+            eatCreatedItem(action, percentage, newEat)
+        end
+    end
+    local ok, err = pcall(onEat, items, percentage, player, openingRecipe, eatPercentage)
+    ISInventoryPaneContextMenu.OnNewCraft = vanillaOnNewCraft
+    if not ok then error(err) end
+end
+
+-- Taste ------------------------------------------------------------------------------------
+
+-- Hunger a Taste takes: enough that the item shows 1 point less. It leaves the item halfway
+-- between two shown values, so float rounding in the display can't make it show 2 less
+-- (or none). That eats 0.5 to 1.5 points: from a fresh 8.7 it eats 1.2 (8.7 -> 7.5, shown 8 -> 7),
+-- then 1 each time after. The game still eats the whole item if less than 1 point would be left.
+local function tasteBite(food)
+    local left = hungerLeft(food)
+    return math.max(0, left - (shownPoints(left) - 0.5) / 100)
+end
+local TASTE_LABEL = "ContextMenu_SnackDineGorge_Taste"
+
+-- Run fn while ISEatFoodAction:new builds a Taste action (SnackDineGorgeTasteAction, in shared)
+-- instead, so vanilla's eatItem queues a Taste with all its usual preparation.
+local function asTaste(fn, ...)
+    local vanillaNew = ISEatFoodAction.new
+    ISEatFoodAction.new = function(_, character, item, percentage)
+        return SnackDineGorgeTasteAction:new(character, item, percentage)
+    end
+    local ok, err = pcall(fn, ...)
+    ISEatFoodAction.new = vanillaNew
+    if not ok then error(err) end
+end
+
+-- Option callback for Taste. With an opening recipe in multiplayer, the server queues the eat
+-- itself, so that Taste gets vanilla's short eating time.
+function SnackDineGorge.onTaste(items, percentage, player, openingRecipe, eatPercentage)
+    local onEat = ISInventoryPaneContextMenu.onEatItems
+    if openingRecipe then onEat = SnackDineGorge.onOpenAndEat end
+    asTaste(onEat, items, percentage, player, openingRecipe, eatPercentage)
+end
+
+-- Menu ------------------------------------------------------------------------------------
+
+-- `food` is the item eaten: for Open and Eat, the opened item (see openedItem).
+-- leadTicks: opening time before eating starts (0 without an opening recipe).
+function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, openingRecipe, leadTicks)
+    local bites = SnackDineGorge.computeBites(playerObj, food, leadTicks)
     local labels = isDrink(food) and LABELS.drink or LABELS.eat
     local onEat = ISInventoryPaneContextMenu.onEatItems
+    if openingRecipe then onEat = SnackDineGorge.onOpenAndEat end
 
     -- Gorge/Chug: always listed; eats until its target, or the whole item if that's not enough.
     -- The smaller options only appear when they eat less than the option above them;
@@ -278,15 +449,20 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
         end
     end
 
+    -- Taste: always listed, last, for food and drink alike. A token bite over a long eat, for
+    -- roleplay. Not deduplicated against the others.
+    table.insert(entries, { key = TASTE_LABEL, fraction = fractionOfLeft(food, tasteBite(food)), onSelect = SnackDineGorge.onTaste })
+
     subMenu:clear()
     for _, entry in ipairs(entries) do
         local percentage = eatArgument(food, entry.fraction)
-        -- With an opening recipe, vanilla eats the opened item by a whole-number percentage.
+        -- With an opening recipe, vanilla eats the opened item by a whole-number percentage
+        -- (multiplayer); in single player onOpenAndEat only needs it set.
         local eatPercentage = nil
         if openingRecipe then
             eatPercentage = math.max(1, math.min(100, math.ceil(percentage * 100 - 1e-6)))
         end
-        local option = subMenu:addOption(getText(entry.key), items, onEat, percentage, player, openingRecipe, eatPercentage)
+        local option = subMenu:addOption(getText(entry.key), items, entry.onSelect or onEat, percentage, player, openingRecipe, eatPercentage)
         addTooltip(option, food, entry.fraction)
     end
 end
@@ -315,15 +491,24 @@ function SnackDineGorge.onFillInventoryObjectContextMenu(player, context, items)
     local food = actual and actual[1]
     if not food or not instanceof(food, "Food") then return end
 
-    -- Nothing to measure against (e.g. an opening recipe on food without hunger).
-    if hungerLeft(food) <= 0 then return end
-
     local playerObj = getSpecificPlayer(player)
     if not playerObj then return end
 
+    -- Open and Eat: what gets eaten is the opened item the recipe creates, not this one.
+    local openingRecipe = allOption.param3
+    local leadTicks = 0
+    if openingRecipe then
+        food = SnackDineGorge.openedItem(playerObj, food, openingRecipe)
+        if not food then return end
+        leadTicks = openingTicks(playerObj, openingRecipe)
+    end
+
+    -- Nothing to measure against.
+    if hungerLeft(food) <= 0 then return end
+
     -- Reuse the arguments vanilla passed to onEatItems, so the opening recipe is handled
-    -- exactly as vanilla decided.
-    SnackDineGorge.buildSubMenu(subMenu, allOption.target, food, allOption.param2, playerObj, allOption.param3)
+    -- as vanilla decided.
+    SnackDineGorge.buildSubMenu(subMenu, allOption.target, food, allOption.param2, playerObj, openingRecipe, leadTicks)
 end
 
 Events.OnFillInventoryObjectContextMenu.Add(SnackDineGorge.onFillInventoryObjectContextMenu)

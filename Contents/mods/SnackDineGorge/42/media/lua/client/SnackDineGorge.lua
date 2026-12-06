@@ -6,7 +6,7 @@
               (or the whole item, if it isn't enough)
       Dine  - eat until hunger reaches zero, then fill the health from food timer to the
               middle of Well Fed
-      Snack - eat until the hunger moodle drops one level, at most SnackMax hunger points
+      Snack - eat toward hunger 0, at most SnackMax hunger points
               (sandbox option, default 10; 0 means no cap)
     Food you drink (canned milk, hot drinks, ...) gets the same amounts, labelled Chug,
     Gulp and Sip. When the largest option eats no more than the character's current
@@ -35,7 +35,6 @@
       * Uncooked food that is dangerous uncooked resets the health from food timer to 0.
       * The health from food timer counts down by 1 per tick (48 ticks a second at normal speed).
     Moodles (Moodle.Update):
-      * Hungry: hunger > 0.15 / 0.25 / 0.45 / 0.70 for levels 1-4.
       * FoodEaten: timer > 0 is Satiated (1), > S Well Fed (2), > 2S Stuffed (3),
         > 3S Full to Bursting (4), where S = getStandardHealthFromFoodTime() (1600).
         Vanilla won't let you START eating at level 3 or above, but a bite started at
@@ -51,9 +50,6 @@ require "TimedActions/ISEatFoodAction"
 SnackDineGorge = SnackDineGorge or {}
 
 local DEFAULTS = { SnackMax = 10 }
-
--- Hunger moodle thresholds (MoodleStat.HUNGRY). A level applies while hunger is above it.
-local HUNGER_THRESHOLDS = { 0.15, 0.25, 0.45, 0.70 }
 
 -- Health from food timer gained per unit of hunger eaten. The game's getter,
 -- BodyDamage.getHealthFromFoodTimeByHunger(), is private, so Lua can't call it; it returns this constant.
@@ -72,7 +68,7 @@ local DINE_TARGET_MULTIPLE = 1.5
 -- Stuffed starts above 2S, so Well Fed tops out there.
 local WELL_FED_TOP_MULTIPLE = 2
 
--- Overshoot so float rounding can't leave hunger a hair above 0 or just above a threshold.
+-- Overshoot so float rounding can't leave hunger a hair above 0.
 local HUNGER_EPSILON = 0.002
 -- Smallest bite, in hunger. Vanilla hides portions smaller than about 1 hunger point.
 local MIN_BITE = 0.01
@@ -84,14 +80,6 @@ local function setting(name)
     local v = vars and tonumber(vars[name])
     if not v or v < 0 then v = DEFAULTS[name] end
     return v
-end
-
-local function hungerLevel(hunger)
-    local level = 0
-    for i, threshold in ipairs(HUNGER_THRESHOLDS) do
-        if hunger > threshold then level = i end
-    end
-    return level
 end
 
 -- Effective hunger the item still holds (positive number).
@@ -134,11 +122,10 @@ function SnackDineGorge.computeBites(playerObj, food)
     local bodyDamage = playerObj:getBodyDamage()
     local bites = { hunger = hunger }
 
-    -- Snack: down one hunger moodle level, capped.
-    local level = hungerLevel(hunger)
+    -- Snack: toward hunger 0, capped. (Not tied to hunger moodle levels: that made Snack
+    -- shrink to a crumb just past each threshold.)
     if hunger > 0 then
-        local target = level > 0 and HUNGER_THRESHOLDS[level] or 0
-        local bite = hunger - target + HUNGER_EPSILON
+        local bite = hunger + HUNGER_EPSILON
         local cap = setting("SnackMax") -- 0 means no cap
         if cap > 0 then bite = math.min(bite, cap / 100) end
         bites.snack = math.max(MIN_BITE, bite)

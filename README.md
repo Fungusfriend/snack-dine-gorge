@@ -7,12 +7,12 @@ of the item a goal takes:
 |---|---|---|
 | Gorge | Enough to fill the health from food timer to the middle of **Full to Bursting**, or the whole item if that isn't enough | Always |
 | Dine  | Enough to bring hunger to 0, then fill the health from food timer to the middle of **Well Fed** | Dine would eat less than Gorge |
-| Snack | Enough to drop the hunger moodle one level, at most `SnackMax` hunger (default 10) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
+| Snack | Your hunger down to 0, at most `SnackMax` hunger (default 10) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
 
 Dine and Snack are hidden when they would eat the same as the option above them. For example:
 
-- With no hunger moodle (15 points or less), Snack eats your hunger down to 0, or the Snack cap if your hunger is above it.
-  Either way that is less than Dine, which also fills the timer, so both are listed.
+- Snack eats your hunger down to 0, or the Snack cap if your hunger is above it. Either way that is no more than Dine, which also
+  fills the timer, so both are usually listed.
 - At high hunger, the bite that reaches hunger 0 can push the timer past the middle of Well Fed on its own, because the whole
   bite counts. Dine then eats just enough to reach hunger 0 and lands higher, possibly in Stuffed. If that matches Gorge, Dine is
   hidden.
@@ -66,8 +66,8 @@ menus and share no code. You can run either one alone, or both together.
 
 Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 
-- **Hunger moodle:** Peckish above 0.15 hunger, Hungry above 0.25, Very Hungry above 0.45, Starving above 0.70. So Snack eats
-  `hunger − threshold of the current level`. Hunger points in the UI are hunger × 100.
+- **Hunger:** hunger points in the UI are hunger × 100. Snack eats `min(hunger, SnackMax / 100)`, plus a hair so it reaches 0
+  when within the cap. It doesn't follow hunger moodle levels, which would shrink Snack to a crumb just past each threshold.
 - **Food eaten moodles** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that
   drains at a steady rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain
   health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200 and Full to Bursting > 4800. Only Stuffed and Full to
@@ -90,8 +90,8 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 
 ## Sandbox options (page "Snack, Dine, Gorge")
 
-- `SnackDineGorge.SnackMax`: default 10 hunger points. 0 removes the cap, so Snack always eats enough to drop one hunger moodle level
-  (at most 30 points, from the top of Starving)
+- `SnackDineGorge.SnackMax`: default 10 hunger points. 0 removes the cap, so Snack always eats your hunger down to 0
+  (then usually matching Dine's first step; Dine is still listed because it also fills the timer)
 
 ## How it works
 

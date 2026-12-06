@@ -1,5 +1,5 @@
 {
     "Sandbox_SnackDineGorge": "Snack, Dine, Gorge",
     "Sandbox_SnackDineGorge_SnackMax": "Snack limit (hunger points)",
-    "Sandbox_SnackDineGorge_SnackMax_tooltip": "The most hunger a Snack takes away. A Snack eats enough to drop the hunger moodle one level, but never more than this. 0 removes the limit."
+    "Sandbox_SnackDineGorge_SnackMax_tooltip": "The most hunger a Snack takes away. A Snack eats your hunger down to 0, but never more than this. 0 removes the limit."
 }

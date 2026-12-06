@@ -8,6 +8,15 @@ of the item a goal takes:
 | Gorge | Enough to fill the health from food timer to the middle of **Full to Bursting**, or the whole item if that isn't enough | Always |
 | Dine  | Enough to bring hunger to 0, then fill the health from food timer to the middle of **Well Fed** | Dine would eat less than Gorge |
 | Snack | Your hunger down to 0, at most `SnackMax` hunger (default 10) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
+| Taste | 1 hunger point off the item's displayed hunger, taking as long as vanilla's longest eat | Always, last |
+
+**Taste** is for roleplay: you go through a full meal or drink (3 eating loops, about 14.5 seconds for food and 10.7 for
+drinks at normal speed) while using up almost none of the item. Each Taste lowers the hunger the item shows by exactly 1. The
+game stores hunger with fractions and shows it rounded down, so Taste leaves the item halfway between two shown values; the
+first Taste on an item can eat up to 1.5 points to get there, then each one eats 1. It is called Taste for food you drink too. The game eats the
+whole item if less than 1 hunger point would be left, so on an item with less than 2 points left, Taste finishes it and its
+tooltip says "(all of it)". In multiplayer, Open and Eat → Taste on an unopened can uses vanilla's short eating time, because
+there the server queues the eat itself.
 
 Dine and Snack are hidden when they would eat the same as the option above them. For example:
 
@@ -52,10 +61,21 @@ uncooked and Light Gorge about 9.
 
 Each option's tooltip shows the hunger points it eats, as "Hunger: -N", the same form as the item's own tooltip. "(all of it)"
 marks an option that finishes the item. This is the hunger in the food eaten. Your hunger drops by that much or to 0, whichever
-comes first.
+comes first. The number is how far the item's own displayed hunger will drop: the game shows hunger rounded down (8.7 shows as
+8) after float rounding, and the mod reproduces both, so the two match.
 
 Food you drink (canned milk, hot drinks and so on: items whose menu option is "Drink") gets the same amounts, labelled
 **Chug / Gulp / Sip** instead of Gorge / Dine / Snack.
+
+### Open and Eat
+
+Unopened cans get the same options under **Open and Eat**, sized on the opened can the recipe creates. They allow for the
+time spent opening it, since the health from food timer keeps counting down meanwhile.
+
+This also fixes a vanilla bug in single player: Open and Eat → 1/2 or 1/4 plays the opening and eating animations but eats
+nothing. The recipe's `RecipeCodeOnCreate.openAndEat` divides the eat percentage by 100 as a whole number, so anything under
+100% becomes 0. In single player the mod runs the opening recipe without a percentage and queues the eat on the created can
+itself. In multiplayer the server's route divides correctly, so the mod keeps vanilla's.
 
 ## Companion to Sip, Gulp, Chug
 
@@ -99,7 +119,14 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 `ISInventoryPaneContextMenu.createMenu`, after it has built the Eat submenu inline. The mod finds the submenu whose options call
 `ISInventoryPaneContextMenu.onEatItems`. Vanilla still decides whether eating is allowed (Stuffed, opening recipe unavailable and
 so on). The mod clears that submenu and adds Gorge/Dine/Snack, reusing vanilla's `onEatItems` arguments, so opening recipes ("Open
-and Eat") still work.
+and Eat") still go through vanilla's checks. For Open and Eat, portions are measured on a fresh copy of the opened item (the
+recipe's output for this input), and in single player the option temporarily wraps `ISInventoryPaneContextMenu.OnNewCraft`
+so the opening action is queued without an eat percentage, then adds the eat on the created item right after it.
+
+Taste's action, `SnackDineGorgeTasteAction` in `media/lua/shared/TimedActions/`, derives from `ISEatFoodAction` and only
+changes `getDuration`. It is shared because a multiplayer server rebuilds a timed action from its type and constructor
+arguments and asks it for its duration, so both sides agree on the time. The Taste option runs vanilla's eat code with
+`ISEatFoodAction.new` briefly redirected to it, so the usual preparation (moving the item, masks) still happens.
 
 ## Layout
 

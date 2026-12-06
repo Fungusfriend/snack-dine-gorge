@@ -5,22 +5,54 @@ of the item a goal takes:
 
 | Option | Eats | Shown when |
 |---|---|---|
-| Gorge | Enough to become **Stuffed** (or **Full to Bursting**, see `GorgeTarget`), or the whole item if that isn't enough | Always |
-| Dine  | Enough to bring hunger to 0, which gives **Satiated** | Dine would eat less than Gorge |
-| Snack | Enough to drop the hunger moodle one level, at most `SnackMax` hunger (default 10) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
+| Gorge | Enough to fill the health from food timer to the middle of **Full to Bursting**, or the whole item if that isn't enough | Always |
+| Dine  | Enough to bring hunger to 0, then fill the health from food timer to the middle of **Well Fed** | Dine would eat less than Gorge |
+| Snack | Your hunger down to 0, at most `SnackMax` hunger (default 10) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
 
 Dine and Snack are hidden when they would eat the same as the option above them. For example:
 
-- With no hunger moodle (15 points or less), Snack aims for 0 hunger, the same as Dine. If your hunger is within the Snack cap,
-  Snack is hidden. If it is above the cap (11 to 15 points with the default of 10), Snack eats the cap
-  and is listed below Dine.
-- If you are already Satiated with 0 hunger, only Gorge is listed.
+- Snack eats your hunger down to 0, or the Snack cap if your hunger is above it. Either way that is no more than Dine, which also
+  fills the timer, so both are usually listed.
+- At high hunger, the bite that reaches hunger 0 can push the timer past the middle of Well Fed on its own, because the whole
+  bite counts. Dine then eats just enough to reach hunger 0 and lands higher, possibly in Stuffed. If that matches Gorge, Dine is
+  hidden.
+- If you are at hunger 0 and the timer is already at or past the middle of Well Fed, Dine is hidden.
 
-When the whole item fits within your hunger, Gorge is labelled **Consume** instead, since nothing is eaten past an empty
-stomach. Snack can still be listed below it. When you are Satiated with 0 hunger, every bite is past your hunger, so the option
-stays Gorge.
+**Satiated and Well Fed don't appear on screen.** The game tracks them, but its moodle display (`MoodlesUI.update()`) never draws
+the food eaten moodle below Stuffed. So Dine shows no moodle. Its effect is hunger at 0 and a full health from food timer, which
+keeps healing you while it drains. Only Stuffed and Full to Bursting are visible.
 
-Each option's tooltip says how much of what's left it eats.
+When the whole item fits within your hunger, Gorge is labelled **Consume** instead, since nothing is eaten past hunger 0.
+Snack can still be listed below it.
+
+When Dine is hidden, usually because the item runs out before Dine's amount, Gorge's label matches where it actually leaves
+you. This applies whether or not Snack is listed below it:
+
+- Not past hunger 0: **Consume**.
+- Past hunger 0, with the health from food timer still within Well Fed (3200 or less): **Dine**.
+- Into Stuffed or beyond: **Gorge**.
+
+For food you drink, the same rule picks Consume, Gulp or Chug.
+
+When Dine is listed, the largest option stays Gorge even if it would only reach Well Fed, so the menu never shows two Dines.
+
+### When you are already full
+
+At hunger 0 with the health from food timer already past Dine's target (2400), Snack and Dine don't apply. That would leave
+only Gorge's large portion, so a smaller option is added:
+
+| Option | Eats |
+|---|---|
+| Gorge | Fills the timer to the middle of Full to Bursting, as usual |
+| Light Gorge | Fills the timer to 4000, the middle of Stuffed |
+
+For food you drink they are Chug and Light Chug. Light Gorge is hidden if it would eat the same as Gorge, as usual, and
+neither is renamed to Consume or Dine. For example, just after Stuffed wears off (timer about 3200), Gorge is about 42 hunger
+uncooked and Light Gorge about 9.
+
+Each option's tooltip shows the hunger points it eats, as "Hunger: -N", the same form as the item's own tooltip. "(all of it)"
+marks an option that finishes the item. This is the hunger in the food eaten. Your hunger drops by that much or to 0, whichever
+comes first.
 
 Food you drink (canned milk, hot drinks and so on: items whose menu option is "Drink") gets the same amounts, labelled
 **Chug / Gulp / Sip** instead of Gorge / Dine / Snack.
@@ -34,28 +66,32 @@ menus and share no code. You can run either one alone, or both together.
 
 Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 
-- **Hunger moodle:** Peckish above 0.15 hunger, Hungry above 0.25, Very Hungry above 0.45, Starving above 0.70. So Snack eats
-  `hunger − threshold of the current level`. Hunger points in the UI are hunger × 100.
-- **Satiated / Stuffed** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that drains at a steady
-  rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200 and Full to Bursting > 4800.
-  Vanilla won't let you eat while Stuffed.
-- The health from food timer only fills when a bite leaves hunger at **0**. That bite adds `hunger eaten × 13000` to the timer (×2 for cooked
-  food), counting the part that brought hunger down to 0. The timer goes down 1 per tick (48 a second).
-  - Dine eats your current hunger, plus a hair to make sure hunger reaches 0.
-  - Gorge eats `max(hunger, (3201 − timer) / 13000)`, or `/ 26000` for cooked food. Starting from 0, that is about 25 hunger
-    uncooked or 12.3 cooked. It allows for the timer counting down while you eat.
-  - Uncooked food that is dangerous raw resets the timer, so Gorge eats all of it.
+- **Hunger:** hunger points in the UI are hunger × 100. Snack eats `min(hunger, SnackMax / 100)`, plus a hair so it reaches 0
+  when within the cap. It doesn't follow hunger moodle levels, which would shrink Snack to a crumb just past each threshold.
+- **Food eaten moodles** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that
+  drains at a steady rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain
+  health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200 and Full to Bursting > 4800. Only Stuffed and Full to
+  Bursting are drawn on screen. Vanilla won't let you start eating while Stuffed.
+- The health from food timer only fills when a bite leaves hunger at **0**. That bite adds `hunger eaten × 13000` to the timer
+  (×2 for cooked food), counting the part that brought hunger down to 0, up to a cap of 11000. The timer goes down 1 per tick (48
+  a second).
+  - Dine eats `max(hunger, (2400 − timer) / 13000)`, or `/ 26000` for cooked food, plus a hair over your hunger so it reaches 0.
+    Starting from 0, that is about 18.5 hunger uncooked or 9.2 cooked. Well Fed spans 1600 timer, so landing a bit off the middle
+    still leaves you Well Fed.
+  - Gorge eats `max(hunger, (7900 − timer) / 13000)`, or `/ 26000` for cooked food, filling the timer to 7900, the middle of
+    Full to Bursting (4800 to the cap of 11000). Starting from 0, that is about 61 hunger uncooked or 30 cooked, more than many
+    items hold, in which case Gorge eats the whole item.
+  - Light Gorge (split menu only) fills to 4000 the same way.
+  - All of them allow for the timer counting down while you eat, so they eat a few points more than these figures.
+  - Uncooked food that is dangerous raw resets the timer, so Dine only clears your hunger and Gorge eats all of it.
 - Eaten hunger is the item's effective hunger: cooked food gives ×1.3, and stale, rotten or burnt food gives less. The fraction is
   converted to the "fraction of the whole item" argument that `ISEatFoodAction` expects. If less than 1 hunger would be left, the
   game eats the rest anyway.
 
 ## Sandbox options (page "Snack, Dine, Gorge")
 
-- `SnackDineGorge.SnackMax`: default 10 hunger points. 0 removes the cap, so Snack always eats enough to drop one hunger moodle level
-  (at most 30 points, from the top of Starving)
-- `SnackDineGorge.GorgeTarget`: Stuffed (default) or Full to Bursting. You can't start eating once you're Stuffed, so Full
-  to Bursting only happens when one bite, started at Well Fed or below, pushes the timer past 4800. With this set, Gorge eats
-  `max(hunger, (4801 − timer) / 13000)`: about 37 hunger uncooked or 18.5 cooked, from an empty timer.
+- `SnackDineGorge.SnackMax`: default 10 hunger points. 0 removes the cap, so Snack always eats your hunger down to 0
+  (then usually matching Dine's first step; Dine is still listed because it also fills the timer)
 
 ## How it works
 

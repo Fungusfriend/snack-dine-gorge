@@ -8,12 +8,3 @@ option SnackDineGorge.SnackMax = {
 	page = SnackDineGorge,
 	translation = SnackDineGorge_SnackMax,
 }
-
-option SnackDineGorge.GorgeTarget = {
-	type = enum,
-	numValues = 2,
-	default = 1,
-	page = SnackDineGorge,
-	translation = SnackDineGorge_GorgeTarget,
-	valueTranslation = SnackDineGorge_GorgeTarget,
-}

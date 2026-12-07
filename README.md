@@ -132,3 +132,7 @@ arguments and asks it for its duration, so both sides agree on the time. The Tas
 
 Steam Workshop layout: `Contents/mods/SnackDineGorge/{common,42}`. To install by hand, copy `Contents/mods/SnackDineGorge` into
 `%UserProfile%\Zomboid\mods\`.
+
+## Testing
+
+See [TESTING.md](TESTING.md) for the multiplayer test cases and results.

@@ -15,7 +15,8 @@ drinks at normal speed) while using up almost none of the item. Each Taste lower
 game stores hunger with fractions and shows it rounded down, so Taste leaves the item halfway between two shown values; the
 first Taste on an item can eat up to 1.5 points to get there, then each one eats 1. It is called Taste for food you drink too. The game eats the
 whole item if less than 1 hunger point would be left, so on an item with less than 2 points left, Taste finishes it and its
-tooltip says "(all of it)". In multiplayer, Open and Eat → Taste on an unopened can uses vanilla's short eating time, because
+tooltip says "(all of it)". Its tooltip adds "A slow, savoring nibble." (or "A slow, savoring drink." for food you
+drink) so the long time reads as intended. In multiplayer, Open and Eat → Taste on an unopened can uses vanilla's short eating time, because
 there the server queues the eat itself.
 
 Dine and Snack are hidden when they would eat the same as the option above them. For example:

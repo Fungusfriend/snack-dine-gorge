@@ -49,6 +49,8 @@ stays the same length, and some foods (e.g. canned chili) make no sound when eat
       same as without the mod.
 - [x] **Taste.** Listed last; its tooltip reads `Hunger: -1`. It takes about 14.5 s (3 eating loops), finishes normally,
       and the item's shown hunger drops by 1. Relog: still 1 lower. On drinkable food it takes about 11 s.
+- [ ] **Taste note.** Taste's tooltip has a second line under `Hunger: -1`: `A slow, savoring nibble.` on food, and
+      `A slow, savoring drink.` on drinkable food (canned milk, a hot drink). No other option shows it.
 - [x] **Taste with Open and Eat.** On an unopened can, Open and Eat → Taste opens the can and eats a token bite. In
       multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and eats a whole
       percentage of the can (shown hunger 1 or 2 lower). Both expected. Relog: the opened can keeps the reduced amount.

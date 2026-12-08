@@ -136,3 +136,8 @@ Steam Workshop layout: `Contents/mods/SnackDineGorge/{common,42}`. To install by
 ## Testing
 
 See [TESTING.md](TESTING.md) for the multiplayer test cases and results.
+
+## License
+
+Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
+see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/SnackDineGorge/LICENSE`.

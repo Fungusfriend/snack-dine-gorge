@@ -1,3 +1,6 @@
+-- Copyright (C) 2026 Fungusfriend
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
 --[[
     Snack, Dine, Gorge
     Replaces the vanilla Eat submenu (All / 1/2 / 1/4) with options that eat however much

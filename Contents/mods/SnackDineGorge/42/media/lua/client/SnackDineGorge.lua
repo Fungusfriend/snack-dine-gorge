@@ -250,7 +250,8 @@ end
 
 -- Tooltip shows how far the option takes the item's hunger down, as the game displays it
 -- (at least 1), in the same "Hunger: -N" form as the item's own tooltip.
-local function addTooltip(option, food, fraction)
+-- note: optional extra line (translation key).
+local function addTooltip(option, food, fraction, note)
     local tooltip = ISInventoryPaneContextMenu.addToolTip()
     if finishesItem(food, fraction) then fraction = 1 end
     local left = hungerLeft(food)
@@ -262,6 +263,7 @@ local function addTooltip(option, food, fraction)
     else
         tooltip.description = getText("Tooltip_SnackDineGorge_Hunger", points)
     end
+    if note then tooltip.description = tooltip.description .. " <LINE> " .. getText(note) end
     option.toolTip = tooltip
 end
 
@@ -453,8 +455,11 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
     end
 
     -- Taste: always listed, last, for food and drink alike. A token bite over a long eat, for
-    -- roleplay. Not deduplicated against the others.
-    table.insert(entries, { key = TASTE_LABEL, fraction = fractionOfLeft(food, tasteBite(food)), onSelect = SnackDineGorge.onTaste })
+    -- roleplay. Not deduplicated against the others. The note tells players the long eat is intended.
+    local tasteNote = "Tooltip_SnackDineGorge_TasteNoteEat"
+    if isDrink(food) then tasteNote = "Tooltip_SnackDineGorge_TasteNoteDrink" end
+    table.insert(entries, { key = TASTE_LABEL, fraction = fractionOfLeft(food, tasteBite(food)),
+        onSelect = SnackDineGorge.onTaste, note = tasteNote })
 
     subMenu:clear()
     for _, entry in ipairs(entries) do
@@ -466,7 +471,7 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
             eatPercentage = math.max(1, math.min(100, math.ceil(percentage * 100 - 1e-6)))
         end
         local option = subMenu:addOption(getText(entry.key), items, entry.onSelect or onEat, percentage, player, openingRecipe, eatPercentage)
-        addTooltip(option, food, entry.fraction)
+        addTooltip(option, food, entry.fraction, entry.note)
     end
 end
 

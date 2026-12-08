@@ -1,4 +1,6 @@
 {
     "Tooltip_SnackDineGorge_Hunger": "Hunger: -%1",
-    "Tooltip_SnackDineGorge_HungerAll": "Hunger: -%1 (all of it)"
+    "Tooltip_SnackDineGorge_HungerAll": "Hunger: -%1 (all of it)",
+    "Tooltip_SnackDineGorge_TasteNoteEat": "A slow, savoring nibble.",
+    "Tooltip_SnackDineGorge_TasteNoteDrink": "A slow, savoring drink."
 }

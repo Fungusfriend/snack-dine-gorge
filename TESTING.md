@@ -57,6 +57,21 @@ stays the same length, and some foods (e.g. canned chili) make no sound when eat
 - [x] **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip
       ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone.
 
+### Fixed Portions
+
+Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in multiplayer each client sets it.
+
+- [ ] **Options page.** The page shows Fixed Portions (off) and three sliders at 10, 25 and 50. Changes survive a game restart.
+- [ ] **Fixed amounts.** On an item showing more than 50, the menu is Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever
+      your hunger or health from food timer. Each one lowers the item's shown hunger by exactly that much. Relog: still lower.
+- [ ] **Collapse.** On an item showing 18: Dine `-18 (all of it)`, Snack `-10`, Taste. On one showing 8: Snack `-8 (all of it)`,
+      Taste.
+- [ ] **Sliders.** Set Snack to 5 and apply: Snack's tooltip reads `-5` without restarting.
+- [ ] **Per player.** In multiplayer, one client with Fixed Portions on and one with it off each see their own menu.
+- [ ] **Drinkable food and Open and Eat.** Canned milk shows Chug / Gulp / Sip with the fixed amounts; Open and Eat on an unopened
+      can shows them sized on the opened can.
+- [ ] **Off again.** Turning it off brings back the goal-based menu (Consume, Light Gorge and SnackMax behave as before).
+
 ### Both mods together
 
 - [x] Canned milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a water bottle shows sip-gulp-chug's.

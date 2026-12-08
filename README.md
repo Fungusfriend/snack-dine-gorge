@@ -78,6 +78,27 @@ nothing. The recipe's `RecipeCodeOnCreate.openAndEat` divides the eat percentage
 100% becomes 0. In single player the mod runs the opening recipe without a percentage and queues the eat on the created can
 itself. In multiplayer the server's route divides correctly, so the mod keeps vanilla's.
 
+### Fixed Portions
+
+**Options → Mods → Snack, Dine, Gorge → Fixed Portions** (off by default) makes the options eat fixed amounts of the item's
+displayed hunger instead of portions sized to your hunger and health from food timer:
+
+| Option | Eats (default) |
+|---|---|
+| Gorge | 50 hunger points |
+| Dine  | 25 hunger points |
+| Snack | 10 hunger points |
+| Taste | 1 hunger point, as usual |
+
+The three amounts are sliders on the same page (1 to 100). Like Taste, each lands the item halfway between two shown values,
+so its shown hunger drops by exactly that many points. An option that would eat no more than a smaller one is hidden, so when
+the item holds less, only the smallest option that finishes it is listed, marked "(all of it)". For example, an item showing 18
+lists Dine (-18, all of it), Snack (-10) and Taste. Keep Snack below Dine below Gorge, or the one out of order is hidden. Fixed Portions ignores the `SnackMax` sandbox option, and has no Consume or Light Gorge labels. Food you
+drink still says Chug, Gulp and Sip.
+
+Fixed Portions is a per-player setting: it is saved on each player's machine (`ModOptions.ini`), so in multiplayer each player
+chooses for themselves, and the server needs no change.
+
 ## Companion to Sip, Gulp, Chug
 
 [Sip, Gulp, Chug](../sip-gulp-chug) does the same for the **Drink** submenu of fluid containers. The two mods touch different
@@ -112,7 +133,12 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 ## Sandbox options (page "Snack, Dine, Gorge")
 
 - `SnackDineGorge.SnackMax`: default 10 hunger points. 0 removes the cap, so Snack always eats your hunger down to 0
-  (then usually matching Dine's first step; Dine is still listed because it also fills the timer)
+  (then usually matching Dine's first step; Dine is still listed because it also fills the timer). Not used in Fixed Portions.
+
+## Mod options (Options → Mods, per player)
+
+- **Fixed Portions**: off by default. See [Fixed Portions](#fixed-portions).
+- **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25 and 50.
 
 ## How it works
 
@@ -128,6 +154,10 @@ Taste's action, `SnackDineGorgeTasteAction` in `media/lua/shared/TimedActions/`,
 changes `getDuration`. It is shared because a multiplayer server rebuilds a timed action from its type and constructor
 arguments and asks it for its duration, so both sides agree on the time. The Taste option runs vanilla's eat code with
 `ISEatFoodAction.new` briefly redirected to it, so the usual preparation (moving the item, masks) still happens.
+
+The per-player options are in `media/lua/client/SnackDineGorgeOptions.lua`, built with Build 42's `PZAPI.ModOptions`. The game
+reads `ModOptions.ini` when it builds its Options screen; the mod reads it again at `OnGameStart`, so saved values apply before
+that screen is opened.
 
 ## Layout
 

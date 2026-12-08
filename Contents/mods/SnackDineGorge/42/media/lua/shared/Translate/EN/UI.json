@@ -1,0 +1,9 @@
+{
+    "UI_SnackDineGorge_Options": "Snack, Dine, Gorge",
+    "UI_SnackDineGorge_FixedPortions": "Fixed Portions",
+    "UI_SnackDineGorge_FixedPortions_tooltip": "Snack, Dine and Gorge eat fixed amounts of the item's hunger (set below) instead of portions sized to your hunger and the health from food timer. On food you drink they are Sip, Gulp and Chug. Taste is unchanged.",
+    "UI_SnackDineGorge_FixedSnack": "Fixed Portions: Snack (hunger points)",
+    "UI_SnackDineGorge_FixedDine": "Fixed Portions: Dine (hunger points)",
+    "UI_SnackDineGorge_FixedGorge": "Fixed Portions: Gorge (hunger points)",
+    "UI_SnackDineGorge_FixedAmount_tooltip": "How much of the item's hunger this option eats in Fixed Portions. Keep Snack below Dine below Gorge: an option that eats no more than the one before it is not listed. When the item holds less, the option eats all of it."
+}

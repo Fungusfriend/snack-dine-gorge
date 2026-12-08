@@ -19,6 +19,8 @@
     Light Chug.
     Taste is always listed last: 1 displayed hunger point over a long eat (3 eating loops), for
     roleplay. Its action, SnackDineGorgeTasteAction, is in shared so a server agrees on the time.
+    Fixed Portions (per-player option, SnackDineGorgeOptions.lua) replaces Gorge, Dine and Snack with
+    fixed amounts of the item's displayed hunger (50, 25 and 10 by default).
 
     The vanilla menu builder still decides whether eating is allowed at all (already
     Stuffed, nothing to eat, opening recipe unavailable, ...). We only rebuild its submenu
@@ -381,13 +383,21 @@ end
 
 -- Taste ------------------------------------------------------------------------------------
 
--- Hunger a Taste takes: enough that the item shows 1 point less. It leaves the item halfway
--- between two shown values, so float rounding in the display can't make it show 2 less
--- (or none). That eats 0.5 to 1.5 points: from a fresh 8.7 it eats 1.2 (8.7 -> 7.5, shown 8 -> 7),
--- then 1 each time after. The game still eats the whole item if less than 1 point would be left.
-local function tasteBite(food)
+-- Hunger to eat so the item shows `points` less (the whole item if it shows no more than that).
+-- It leaves the item halfway between two shown values, so float rounding in the display can't
+-- make it show one more or one less than asked. For 1 point that eats 0.5 to 1.5: from a fresh
+-- 8.7 it eats 1.2 (8.7 -> 7.5, shown 8 -> 7), then 1 each time after. The game still eats the
+-- whole item if less than 1 point would be left.
+local function pointsBite(food, points)
     local left = hungerLeft(food)
-    return math.max(0, left - (shownPoints(left) - 0.5) / 100)
+    local shown = shownPoints(left)
+    if points >= shown then return left end
+    return math.max(0, left - (shown - points + 0.5) / 100)
+end
+
+-- Hunger a Taste takes: enough that the item shows 1 point less.
+local function tasteBite(food)
+    return pointsBite(food, 1)
 end
 local TASTE_LABEL = "ContextMenu_SnackDineGorge_Taste"
 
@@ -413,13 +423,29 @@ end
 
 -- Menu ------------------------------------------------------------------------------------
 
--- `food` is the item eaten: for Open and Eat, the opened item (see openedItem).
--- leadTicks: opening time before eating starts (0 without an opening recipe).
-function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, openingRecipe, leadTicks)
+-- Fixed Portions (per-player option): fixed amounts of the item's displayed hunger, largest first.
+-- An option that would eat no more than a smaller one is left out, so when the item holds
+-- less than several of them, only the smallest that finishes it is listed.
+local function fixedEntries(food, labels, amounts)
+    local ascending = {}
+    local previous = 0
+    for _, choice in ipairs({ { labels.small, amounts.snack }, { labels.medium, amounts.dine }, { labels.large, amounts.gorge } }) do
+        local fraction = fractionOfLeft(food, pointsBite(food, choice[2]))
+        if finishesItem(food, fraction) then fraction = 1 end
+        if fraction > previous + SAME_PORTION then
+            table.insert(ascending, { key = choice[1], fraction = fraction })
+            previous = fraction
+        end
+        if fraction >= 1 then break end
+    end
+    local entries = {}
+    for i = #ascending, 1, -1 do table.insert(entries, ascending[i]) end
+    return entries
+end
+
+-- Goal-based portions (the default): sized to the character's hunger and health from food timer.
+local function goalEntries(food, labels, playerObj, leadTicks)
     local bites = SnackDineGorge.computeBites(playerObj, food, leadTicks)
-    local labels = isDrink(food) and LABELS.drink or LABELS.eat
-    local onEat = ISInventoryPaneContextMenu.onEatItems
-    if openingRecipe then onEat = SnackDineGorge.onOpenAndEat end
 
     -- Gorge/Chug: always listed; eats until its target, or the whole item if that's not enough.
     -- The smaller options only appear when they eat less than the option above them;
@@ -452,6 +478,23 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
         elseif not dineListed and bites.timerAfter(eaten) <= bites.wellFedTop then
             entries[1].key = labels.medium
         end
+    end
+    return entries
+end
+
+-- `food` is the item eaten: for Open and Eat, the opened item (see openedItem).
+-- leadTicks: opening time before eating starts (0 without an opening recipe).
+function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, openingRecipe, leadTicks)
+    local labels = isDrink(food) and LABELS.drink or LABELS.eat
+    local onEat = ISInventoryPaneContextMenu.onEatItems
+    if openingRecipe then onEat = SnackDineGorge.onOpenAndEat end
+
+    local amounts = SnackDineGorge.fixedAmounts and SnackDineGorge.fixedAmounts()
+    local entries
+    if amounts then
+        entries = fixedEntries(food, labels, amounts)
+    else
+        entries = goalEntries(food, labels, playerObj, leadTicks)
     end
 
     -- Taste: always listed, last, for food and drink alike. A token bite over a long eat, for

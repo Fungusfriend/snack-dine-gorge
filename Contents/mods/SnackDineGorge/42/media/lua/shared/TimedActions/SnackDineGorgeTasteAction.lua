@@ -1,3 +1,6 @@
+-- Copyright (C) 2026 Fungusfriend
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
 --[[
     Snack, Dine, Gorge: Taste
     An eat action for a token bite (1 hunger point) that lasts as long as vanilla's longest eat:

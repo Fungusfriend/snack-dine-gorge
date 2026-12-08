@@ -16,5 +16,7 @@ description=
 description=Open and Eat on unopened cans gets the same options. In single player this also fixes vanilla's Open and Eat 1/2 and 1/4, which eat nothing.
 description=
 description=Companion to Sip, Gulp, Chug. Works with or without it. Build 42.
+description=
+description=License: GPL-3.0-or-later.
 tags=Build 42
 visibility=public

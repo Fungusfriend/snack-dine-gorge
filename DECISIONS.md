@@ -9,6 +9,9 @@ superseded rather than editing it. "By" is "Fungusfriend" for Fungusfriend's own
 by Fungusfriend" when Claude Code proposed it and Fungusfriend agreed. Entries up to 2026-12-08 were backfilled from a
 review of the work sessions; where the review gave no date, the range of possible dates is shown.
 
+A superseded entry gets ❌ and a strikethrough on its heading, as in `### ❌ ~~Old decision~~`, and a **Status:** line
+saying what replaced it.
+
 ---
 
 ### Companion to Sip, Gulp, Chug

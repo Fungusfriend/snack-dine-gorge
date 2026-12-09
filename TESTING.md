@@ -8,9 +8,9 @@ Tested together with Sip, Gulp, Chug: one server run covers both mods (see "Both
 
 ## Multiplayer setup
 
-Follow `pz-tools\MP-TEST-SETUP.md` (server choice, dedicated server, logs, relog check). For this mod:
+Follow `pz-tools\docs\MP-TEST-SETUP.md` (server choice, dedicated server, logs, relog check). For this mod:
 
-- Deploy: `..\pz-tools\Deploy-PzMods.ps1 snack-dine-gorge` (with `sip-gulp-chug` to test both).
+- Deploy: `..\pz-tools\scripts\Deploy-PzMods.ps1 snack-dine-gorge` (with `sip-gulp-chug` to test both).
 - Server `servertest.ini`: `Mods=SnackDineGorge` (or `Mods=SnackDineGorge;SipGulpChug`).
 - Sandbox value, set on the server so it differs from the default (`servertest_SandboxVars.lua`):
   ```lua
@@ -26,8 +26,8 @@ Set Hunger to about 20 in the debugger and spawn a large uncooked item (canned f
 The debugger's Eaten Food Timer control doesn't stick in multiplayer: a changed value goes back. To get a high timer (e.g. for
 the Split menu case), eat to it instead, such as with Gorge. Reading the value works.
 
-Vanilla sound bugs, not mod bugs (see `pz-tools\PZ-NOTES.md`): opening a can while depressed takes longer but the sound
-stays the same length, and some foods (e.g. canned chili) make no sound when eaten.
+Vanilla sound bugs, not mod bugs (see `pz-tools\docs\PZ-NOTES.md`): opening a can while depressed takes longer but the
+sound stays the same length, and some foods (e.g. canned chili) make no sound when eaten.
 
 - [x] **No errors.** Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `ERROR` and
       `tried to call nil`.

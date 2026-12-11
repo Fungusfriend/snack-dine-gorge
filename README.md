@@ -1,5 +1,8 @@
 # Snack, Dine, Gorge
 
+> [!CAUTION]
+> Work in progress: this mod has not been fully tested yet. Expect bugs.
+
 Project Zomboid (Build 42) mod. Replaces the vanilla **Eat → All / 1/2 / 1/4** submenu with options that eat however much
 of the item a goal takes:
 

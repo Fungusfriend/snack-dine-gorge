@@ -326,8 +326,8 @@ menu = eatMenu(player(0.1, 0), food(0.15))
 check("Dine hidden, the whole item stays within Well Fed: labelled Dine", names(menu) == "Dine,Snack,Taste")
 menu = eatMenu(player(0.5, 0), food(0.503))
 check("Dine hidden, the whole item goes past Well Fed: stays Gorge", names(menu) == "Gorge,Snack,Taste")
-menu = eatMenu(player(0.5, 0), food(0.506))
-check("Dine at 0.502 of 0.506 is less than Gorge: listed", names(menu) == "Gorge,Dine,Snack,Taste")
+menu = eatMenu(player(0.5, 0), food(0.52))
+check("Dine at 0.502 of 0.52 leaves 1.8 points: listed", names(menu) == "Gorge,Dine,Snack,Taste")
 
 menu = eatMenu(player(0.3, 0), food(0.5, { drink = true }))
 check("drink: Chug, Gulp, Sip, Taste", names(menu) == "Chug,Gulp,Sip,Taste")
@@ -358,10 +358,21 @@ check("Taste from 8.7 points shows -1",
 menu = eatMenu(player(0.8, 0), food(0.015))
 check("Taste on a 1-point item eats it all", tip(menu.options[menu.numOptions - 1]) ==
     "Tooltip_SnackDineGorge_HungerAll|1 <LINE> Tooltip_SnackDineGorge_TasteNoteEat")
--- Eat() eats the rest when less than 1 point would be left: the tooltip says so.
+-- Eat() eats the rest when less than 1 point would be left, so such an option finishes the item: it eats the same
+-- as an option above it that finishes it too, and is hidden.
 menu = eatMenu(player(0.8, 0), food(0.104))
-check("an option leaving under 1 point says all of it", names(menu) == "Consume,Snack,Taste"
-    and tip(menu.options[2]) == "Tooltip_SnackDineGorge_HungerAll|10")
+check("Snack leaving under 1 point eats the same as Consume: hidden", names(menu) == "Consume,Taste"
+    and tip(menu.options[1]) == "Tooltip_SnackDineGorge_HungerAll|10")
+menu = eatMenu(player(0.8, 0), food(0.111))
+check("Snack leaving 1.1 points is still listed", names(menu) == "Consume,Snack,Taste"
+    and tip(menu.options[2]) == "Tooltip_SnackDineGorge_Hunger|10")
+menu = eatMenu(player(0.3, 0), food(0.612))
+check("Gorge leaving under 1 point eats it all", names(menu) == "Gorge,Dine,Snack,Taste"
+    and menu.options[1].param1 == 1 and tip(menu.options[1]) == "Tooltip_SnackDineGorge_HungerAll|61")
+menu = eatMenu(player(0, 3000), food(0.115))
+check("split: Light Gorge leaving under 1 point eats the same as Gorge: hidden", names(menu) == "Gorge,Taste")
+menu = eatMenu(player(0.1, 0), food(0.108))
+check("Dine and Snack both finishing the item: one option, relabelled Dine", names(menu) == "Dine,Taste")
 
 -- The percentage is a fraction of the whole item: half of a 50-point item is left (raw 0.25 of base 0.5).
 menu = eatMenu(player(0.1, 0), food(0.25, { raw = 0.25, base = 0.5 }))

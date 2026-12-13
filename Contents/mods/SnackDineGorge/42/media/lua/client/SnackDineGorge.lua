@@ -250,6 +250,14 @@ local function finishesItem(food, fraction)
     return math.abs(food:getHungChange()) * (1 - fraction) < 0.01
 end
 
+-- Fraction of what is left that a bite of `bite` hunger eats, as the game will eat it: 1 when it finishes the item.
+-- Options are compared on this, so two that both finish the item count as the same.
+local function portion(food, bite)
+    local fraction = fractionOfLeft(food, bite)
+    if finishesItem(food, fraction) then return 1 end
+    return fraction
+end
+
 -- Tooltip shows how far the option takes the item's hunger down, as the game displays it
 -- (at least 1), in the same "Hunger: -N" form as the item's own tooltip.
 -- note: optional extra line (translation key).
@@ -430,8 +438,7 @@ local function fixedEntries(food, labels, amounts)
     local ascending = {}
     local previous = 0
     for _, choice in ipairs({ { labels.small, amounts.snack }, { labels.medium, amounts.dine }, { labels.large, amounts.gorge } }) do
-        local fraction = fractionOfLeft(food, pointsBite(food, choice[2]))
-        if finishesItem(food, fraction) then fraction = 1 end
+        local fraction = portion(food, pointsBite(food, choice[2]))
         if fraction > previous + SAME_PORTION then
             table.insert(ascending, { key = choice[1], fraction = fraction })
             previous = fraction
@@ -456,13 +463,13 @@ local function goalEntries(food, labels, playerObj, leadTicks)
     else
         candidates = { { labels.medium, bites.dine }, { labels.small, bites.snack } }
     end
-    local entries = { { key = labels.large, fraction = fractionOfLeft(food, bites.gorge) } }
+    local entries = { { key = labels.large, fraction = portion(food, bites.gorge) } }
     local largest = entries[1].fraction
     local dineListed = false
     for _, candidate in ipairs(candidates) do
         local key, bite = candidate[1], candidate[2]
         if bite then
-            local fraction = fractionOfLeft(food, bite)
+            local fraction = portion(food, bite)
             if fraction < largest - SAME_PORTION then
                 table.insert(entries, { key = key, fraction = fraction })
                 largest = fraction

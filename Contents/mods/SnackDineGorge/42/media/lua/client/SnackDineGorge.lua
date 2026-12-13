@@ -21,6 +21,8 @@
     roleplay. Its action, SnackDineGorgeTasteAction, is in shared so a server agrees on the time.
     Fixed Portions (per-player option, SnackDineGorgeOptions.lua) replaces Gorge, Dine and Snack with
     fixed amounts of the item's displayed hunger (50, 25 and 10 by default).
+    Food that is dangerous uncooked (raw meat, fish, eggs, ...) always gets the Fixed Portions amounts:
+    eating it resets the health from food timer, so there is no timer goal to size portions by.
 
     The vanilla menu builder still decides whether eating is allowed at all (already
     Stuffed, nothing to eat, opening recipe unavailable, ...). We only rebuild its submenu
@@ -297,6 +299,11 @@ local LABELS = {
 }
 local ONLY_OPTION = "ContextMenu_SnackDineGorge_Consume"
 
+-- Food that resets the health from food timer when eaten: dangerous uncooked and not cooked (JustAteFood).
+local function isDangerousUncooked(food)
+    return not food:isCooked() and food:isbDangerousUncooked()
+end
+
 -- Food the game treats as a drink, the same test ISEatFoodAction uses for its animation.
 local function isDrink(food)
     return food:getCustomMenuOption() == getText("ContextMenu_Drink")
@@ -497,6 +504,10 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
     if openingRecipe then onEat = SnackDineGorge.onOpenAndEat end
 
     local amounts = SnackDineGorge.fixedAmounts and SnackDineGorge.fixedAmounts()
+    -- Dangerous uncooked food: the sliders' amounts, even with Fixed Portions off.
+    if not amounts and isDangerousUncooked(food) and SnackDineGorge.portionAmounts then
+        amounts = SnackDineGorge.portionAmounts()
+    end
     local entries
     if amounts then
         entries = fixedEntries(food, labels, amounts)

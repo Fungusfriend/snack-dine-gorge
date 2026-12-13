@@ -378,6 +378,45 @@ check("Dine and Snack both finishing the item: one option, relabelled Dine", nam
 menu = eatMenu(player(0.1, 0), food(0.25, { raw = 0.25, base = 0.5 }))
 check("partly eaten item: Snack's percentage is of the whole item", near(menu.options[3].param1, 0.1 / 0.25 * 0.25 / 0.5))
 
+-- Dangerous uncooked food: the Fixed Portions amounts (here the defaults, 50 / 25 / 10: no options API), even with
+-- Fixed Portions off, whatever the character's hunger or timer.
+local function params(m)
+    local t = {}
+    for i = 1, m.numOptions - 1 do t[i] = short(m.options[i].name) .. "=" .. tostring(m.options[i].param1) .. tip(m.options[i]) end
+    return table.concat(t, ";")
+end
+menu = eatMenu(player(0.3, 0), food(0.5, { dangerous = true }))
+check("dangerous uncooked: fixed amounts with Fixed Portions off", names(menu) == "Gorge,Dine,Snack,Taste"
+    and menu.options[1].param1 == 1 and tip(menu.options[2]) == "Tooltip_SnackDineGorge_Hunger|25"
+    and tip(menu.options[3]) == "Tooltip_SnackDineGorge_Hunger|10")
+check("dangerous uncooked: Dine leaves 25.5 (shown 25)", near(menu.options[2].param1, 0.245 / 0.5))
+local hungry = params(menu)
+check("dangerous uncooked: same menu at hunger 0 and a high timer (no split, no Consume)",
+    params(eatMenu(player(0, 5000), food(0.5, { dangerous = true }))) == hungry)
+check("dangerous uncooked: same menu at high hunger (no Consume)",
+    params(eatMenu(player(0.9, 0), food(0.5, { dangerous = true }))) == hungry)
+menu = eatMenu(player(0.3, 0), food(0.2, { dangerous = true }))
+check("dangerous uncooked, 20-point item: collapses as Fixed Portions does", names(menu) == "Dine,Snack,Taste")
+menu = eatMenu(player(0.3, 0), food(0.5, { dangerous = true, drink = true }))
+check("dangerous uncooked drink: Chug, Gulp, Sip with fixed amounts", names(menu) == "Chug,Gulp,Sip,Taste"
+    and tip(menu.options[2]) == "Tooltip_SnackDineGorge_Hunger|25")
+check("dangerous uncooked but cooked: goal-based, as for any cooked food",
+    params(eatMenu(player(0.1, 0), food(0.52, { raw = 0.4, cooked = true, dangerous = true })))
+    == params(eatMenu(player(0.1, 0), food(0.52, { raw = 0.4, cooked = true }))))
+check("not dangerous: goal-based", params(eatMenu(player(0.3, 0), food(0.5))) ~= hungry)
+local portionAmounts = S.portionAmounts
+S.portionAmounts = nil
+menu = eatMenu(player(0.3, 0), food(0.5, { dangerous = true }))
+S.portionAmounts = portionAmounts
+check("dangerous uncooked without the options file: goal-based", names(menu) == "Gorge,Dine,Snack,Taste"
+    and near(menu.options[2].param1, 0.604))
+local rawCan = food(0)
+scripts["Base.RawOpened"] = function() return food(0.5, { dangerous = true }) end
+menu = eatMenu(player(0.3, 0), rawCan, recipe("Base.RawOpened", 50))
+check("Open and Eat: judged on the opened item (dangerous uncooked: fixed)", params(menu):gsub(";Taste.*", "")
+    == hungry:gsub(";Taste.*", "") and tip(menu.options[2]) == "Tooltip_SnackDineGorge_Hunger|25"
+    and menu.options[1].param4 == 100)
+
 -- Left alone.
 local function vanillaKept(m) return m.numOptions == 3 and m.options[1].name == "Vanilla All" end
 check("item with no hunger (cigarettes): vanilla's submenu kept", vanillaKept(eatMenu(player(0.3, 0), food(0))))
@@ -521,6 +560,16 @@ dofile(root .. "/client/SnackDineGorgeOptions.lua")
 check("options registered", controls.FixedPortions ~= nil and controls.FixedSnack ~= nil
     and controls.FixedDine ~= nil and controls.FixedGorge ~= nil)
 check("Fixed Portions off by default", S.fixedAmounts() == nil)
+local sliderAmounts = S.portionAmounts()
+check("portionAmounts: the sliders' defaults while Fixed Portions is off",
+    sliderAmounts.snack == 10 and sliderAmounts.dine == 25 and sliderAmounts.gorge == 50)
+controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 5, 20, 40
+menu = eatMenu(player(0.3, 0), food(0.5, { dangerous = true }))
+check("dangerous uncooked, Fixed Portions off: the player's sliders (40, 20, 5)",
+    tip(menu.options[1]) == "Tooltip_SnackDineGorge_Hunger|40" and tip(menu.options[2]) == "Tooltip_SnackDineGorge_Hunger|20"
+    and tip(menu.options[3]) == "Tooltip_SnackDineGorge_Hunger|5")
+check("Fixed Portions off: other food still goal-based", names(eatMenu(player(0.8, 0), food(0.2))) == "Consume,Snack,Taste")
+controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 10, 25, 50
 handlers.OnGameStart()
 check("saved options reloaded at game start", loaded == 1)
 controls.FixedPortions.value = true

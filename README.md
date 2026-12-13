@@ -104,6 +104,13 @@ drink still says Chug, Gulp and Sip.
 Fixed Portions is a per-player setting: it is saved on each player's machine (`ModOptions.ini`), so in multiplayer each player
 chooses for themselves, and the server needs no change.
 
+### Food that's dangerous uncooked
+
+Raw meat, fish, eggs and other food that's dangerous to eat uncooked always get fixed portions, even with Fixed Portions off:
+Gorge, Dine and Snack eat the amounts set on the Fixed Portions sliders (50, 25 and 10 by default) and work as they do in Fixed
+Portions. Eating such food uncooked resets the health from food timer to 0, so there is no timer goal to size Dine or Gorge by.
+Once it's cooked, it gets the usual portions.
+
 ## Companion to Sip, Gulp, Chug
 
 [Sip, Gulp, Chug](../sip-gulp-chug) does the same for the **Drink** submenu of fluid containers. The two mods touch different
@@ -130,7 +137,8 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
     items hold, in which case Gorge eats the whole item.
   - Light Gorge (split menu only) fills to 4000 the same way.
   - All of them allow for the timer counting down while you eat, so they eat a few points more than these figures.
-  - Uncooked food that is dangerous raw resets the timer, so Dine only clears your hunger and Gorge eats all of it.
+  - Uncooked food that is dangerous raw resets the timer, so these goals don't apply: it gets fixed portions instead (see
+    [Food that's dangerous uncooked](#food-thats-dangerous-uncooked)).
 - Eaten hunger is the item's effective hunger: cooked food gives ×1.3, and stale, rotten or burnt food gives less. The fraction is
   converted to the "fraction of the whole item" argument that `ISEatFoodAction` expects. If less than 1 hunger would be left, the
   game eats the rest anyway.
@@ -143,7 +151,8 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 ## Mod options (Options → Mods, per player)
 
 - **Fixed Portions**: off by default. See [Fixed Portions](#fixed-portions).
-- **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25 and 50.
+- **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25 and 50. Also used for food
+  that's dangerous uncooked, even with Fixed Portions off.
 
 ## How it works
 

@@ -61,12 +61,13 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 | 20 | **Per player.** In multiplayer, one client with Fixed Portions on and one with it off each see their own menu. | |
 | 21 | **Drinkable food and Open and Eat.** Canned milk shows Chug / Gulp / Sip with the fixed amounts; Open and Eat on an unopened can shows them sized on the opened can. | |
 | 22 | **Off again.** Turning it off brings back the goal-based menu (Consume, Light Gorge and SnackMax behave as before). | |
+| 23 | **Dangerous uncooked.** With Fixed Portions off, raw Beef (80 hunger) shows Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from food timer: no Consume and no Light Gorge. Set the Snack slider to 5: Snack reads `-5`. Cooked Beef shows the usual goal-based menu. | |
 
 ### Both mods together
 
 | # | Case | Last run |
 |---|---|---|
-| 23 | **Both menus.** Canned milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a water bottle shows sip-gulp-chug's. Neither menu shows duplicate or vanilla options. | 2026-12-06 |
+| 24 | **Both menus.** Canned milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a water bottle shows sip-gulp-chug's. Neither menu shows duplicate or vanilla options. | 2026-12-06 |
 
 ## Results
 

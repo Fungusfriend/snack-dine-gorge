@@ -7,6 +7,7 @@
 
     Fixed Portions swaps the goal-based portions for fixed amounts of the item's hunger:
     Snack, Dine and Gorge eat 10, 25 and 50 points by default. Taste is unchanged.
+    Food that is dangerous uncooked always gets these amounts, even with Fixed Portions off.
 ]]
 
 SnackDineGorge = SnackDineGorge or {}
@@ -42,12 +43,18 @@ local function points(slider, default)
     return math.floor(v + 0.5)
 end
 
--- Fixed Portions amounts in displayed hunger points ({ snack, dine, gorge }), or nil when it is off.
-function SnackDineGorge.fixedAmounts()
-    if not (fixedPortions and fixedPortions:getValue()) then return nil end
+-- The sliders' amounts in displayed hunger points ({ snack, dine, gorge }), whether Fixed Portions is on or off.
+-- Without the options API, the defaults.
+function SnackDineGorge.portionAmounts()
     return {
         snack = points(sliders.snack, FIXED_DEFAULTS.snack),
         dine = points(sliders.dine, FIXED_DEFAULTS.dine),
         gorge = points(sliders.gorge, FIXED_DEFAULTS.gorge),
     }
+end
+
+-- Fixed Portions amounts in displayed hunger points ({ snack, dine, gorge }), or nil when it is off.
+function SnackDineGorge.fixedAmounts()
+    if not (fixedPortions and fixedPortions:getValue()) then return nil end
+    return SnackDineGorge.portionAmounts()
 end

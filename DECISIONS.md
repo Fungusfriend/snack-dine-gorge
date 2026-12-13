@@ -142,3 +142,12 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Accepted as niche.
 - **Rejected:** Special handling for these cases.
 - **By:** Fungusfriend
+
+### Fixed portions for dangerous uncooked food
+
+- **Date:** 2026-12-13
+- **Decision:** Food that is dangerous uncooked (and not cooked) always gets fixed portions, using the player's Fixed
+  Portions slider amounts (10, 25 and 50 by default), even with Fixed Portions off. No tooltip note explains why.
+- **Reason:** Not recorded.
+- **Rejected:** New sandbox options for these amounts; always using 10, 25 and 50; a tooltip note line.
+- **By:** Fungusfriend

@@ -26,8 +26,9 @@ Set Hunger to about 20 in the debugger and spawn a large uncooked item (canned f
 The debugger's Eaten Food Timer control doesn't stick in multiplayer: a changed value goes back. To get a high timer (e.g. for
 the Split menu case), eat to it instead, such as with Gorge. Reading the value works.
 
-Vanilla sound bugs, not mod bugs (see `pz-tools\docs\PZ-NOTES.md`): opening a can while depressed takes longer but the
-sound stays the same length, and some foods (e.g. canned chili) make no sound when eaten.
+Vanilla sound bug, not a mod bug (see `pz-tools\docs\PZ-NOTES.md`): opening a can while depressed takes longer but the
+sound stays the same length. Some eating sounds, such as canned chili's, are quiet and can't be heard at low Sound
+Volume: test sounds with Sound Volume above 50%.
 
 | # | Case | Last run |
 |---|---|---|

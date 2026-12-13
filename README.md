@@ -169,7 +169,8 @@ Steam Workshop layout: `Contents/mods/SnackDineGorge/{common,42}`. To install by
 
 ## Testing
 
-See [TESTING.md](TESTING.md) for the multiplayer test cases and results.
+See [TESTING.md](TESTING.md) for the multiplayer test cases and results. Offline tests: `.\tests\run-tests.ps1` (needs
+LuaJIT). For now they only check the version in `mod.info`.
 
 ## Contributing
 

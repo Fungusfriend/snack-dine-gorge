@@ -46,7 +46,7 @@ Volume: test sounds with Sound Volume above 50%.
 | 12 | **Taste.** Listed last; its tooltip reads `Hunger: -1`. It takes about 14.5 s (3 eating loops), finishes normally, and the item's shown hunger drops by 1. Relog: still 1 lower. On drinkable food it takes about 11 s. | 2026-12-06 |
 | 13 | **Taste note.** Taste's tooltip has a second line under `Hunger: -1`: `A slow, savoring nibble.` on food, and `A slow, savoring drink.` on drinkable food (canned milk, a hot drink). No other option shows it. | |
 | 14 | **Taste with Open and Eat.** On an unopened can, Open and Eat → Taste opens the can and eats a token bite. In multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and eats a whole percentage of the can (shown hunger 1 or 2 lower). Both expected. Relog: the opened can keeps the reduced amount. | 2026-12-06 |
-| 15 | **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone. | 2026-12-06 |
+| 15 | **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone. At high hunger, on an item showing exactly the Snack cap (5 with the test sandbox value; eat it down with Taste), the menu is Consume `(all of it)` and Taste only: Snack would leave less than 1 point, which the game eats too, so it is hidden. | |
 
 ### Fixed Portions
 

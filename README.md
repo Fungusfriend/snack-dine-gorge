@@ -30,6 +30,8 @@ Dine and Snack are hidden when they would eat the same as the option above them.
   bite counts. Dine then eats just enough to reach hunger 0 and lands higher, possibly in Stuffed. If that matches Gorge, Dine is
   hidden.
 - If you are at hunger 0 and the timer is already at or past the middle of Well Fed, Dine is hidden.
+- The game eats the whole item when less than 1 hunger point would be left. So an option that would leave less than that
+  finishes the item, and is hidden when the option above it finishes the item too.
 
 **Satiated and Well Fed don't appear on screen.** The game tracks them, but its moodle display (`MoodlesUI.update()`) never draws
 the food eaten moodle below Stuffed. So Dine shows no moodle. Its effect is hunger at 0 and a full health from food timer, which

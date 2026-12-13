@@ -148,6 +148,8 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-13
 - **Decision:** Food that is dangerous uncooked (and not cooked) always gets fixed portions, using the player's Fixed
   Portions slider amounts (10, 25 and 50 by default), even with Fixed Portions off. No tooltip note explains why.
-- **Reason:** Not recorded.
+- **Reason:** Dangerous uncooked items reset the health from food timer to 0, so the usual goal the options use isn't
+  applicable. No tooltip is needed because uncooked dangerous food is already clearly marked in its tooltip, and eating
+  it for the purposes of health gain is backwards anyway.
 - **Rejected:** New sandbox options for these amounts; always using 10, 25 and 50; a tooltip note line.
 - **By:** Fungusfriend

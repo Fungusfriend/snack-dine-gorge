@@ -50,8 +50,11 @@ description=[*]Gorge and Light Gorge can eat almost the same when Gorge would fi
 description=[*]Vanilla sound bugs, not caused by this mod: opening a can while unhappy takes longer but the sound stays short, and some foods, such as canned chili, make no sound when eaten.
 description=[/list]
 description=
+description=[h2]Bug reports and ideas[/h2]
+description=Please [url=https://github.com/Fungusfriend/snack-dine-gorge/issues/new/choose]open an issue on GitHub[/url] for bugs and feature ideas (a free GitHub account is needed). The bug report form asks for what I need to fix it. I read the comments here too, but they're easy to miss.
+description=
 description=[h2]Source[/h2]
-description=Source code, bug reports and details of how it works: [url=https://github.com/Fungusfriend/snack-dine-gorge]GitHub[/url]
+description=Source code and details of how it works: [url=https://github.com/Fungusfriend/snack-dine-gorge]GitHub[/url]
 description=License: GPL-3.0-or-later.
 description=
 description=[h2]AI disclosure[/h2]

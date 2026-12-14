@@ -178,6 +178,12 @@ that screen is opened.
 Steam Workshop layout: `Contents/mods/SnackDineGorge/{common,42}`. To install by hand, copy `Contents/mods/SnackDineGorge` into
 `%UserProfile%\Zomboid\mods\`.
 
+## Versions
+
+The Workshop item changes only when a version is released. Each release is tagged `vX.Y.Z` and listed under
+[Releases](https://github.com/Fungusfriend/snack-dine-gorge/releases), with its notes in [CHANGELOG.md](CHANGELOG.md).
+`main` can have changes that aren't released yet.
+
 ## Testing
 
 See [TESTING.md](TESTING.md) for the multiplayer test cases and results. Offline tests: `.\tests\run-tests.ps1` (needs

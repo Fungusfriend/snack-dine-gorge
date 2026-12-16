@@ -187,7 +187,8 @@ The Workshop item changes only when a version is released. Each release is tagge
 ## Testing
 
 See [TESTING.md](TESTING.md) for the multiplayer test cases and results. Offline tests: `.\tests\run-tests.ps1` (needs
-LuaJIT). For now they only check the version in `mod.info`.
+LuaJIT): the portion math with the game stubbed, the translations, and `mod.info`, `workshop.txt` and the images against
+pz-tools' Workshop page guide.
 
 ## Contributing
 
@@ -198,3 +199,9 @@ Bug reports, fixes and translations are welcome: see the shared
 
 Copyright (C) 2026 Fungusfriend. Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later):
 see [LICENSE](LICENSE). A copy ships with the mod in `Contents/mods/SnackDineGorge/LICENSE`.
+
+### Exception: the mod icon
+
+`Contents/mods/SnackDineGorge/common/snackdinegorge_icon.png` is a pixel-art pizza icon from
+[Smash Icons](https://smashicons.com), at 32×32. It's used under the Smash Icons Free Licence, credited on the Workshop
+page, and is not licensed under the GPL.

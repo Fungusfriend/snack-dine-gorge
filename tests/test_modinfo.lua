@@ -105,6 +105,17 @@ local joined = table.concat(description, "\n")
 -- Steam counts characters; this counts bytes, which is never fewer, so a pass here is a pass there.
 check("Workshop description under 7800 characters (" .. #joined .. " bytes)", #joined < 7800)
 
+-- Images the page embeds from this repo's main branch: each file exists here, so it's there once this is merged.
+local rawPrefix = "https://raw.githubusercontent.com/Fungusfriend/snack-dine-gorge/main/"
+for _, line in ipairs(description) do
+    for url in line:gmatch("%[img%](.-)%[/img%]") do
+        if url:sub(1, #rawPrefix) == rawPrefix then
+            local file = url:sub(#rawPrefix + 1)
+            check("embedded image " .. file .. " is in the repo", pngSize(readFile(repo .. "/" .. file)) ~= nil)
+        end
+    end
+end
+
 -- preview.png: what the game's uploader accepts (SteamWorkshopItem.validatePreviewImage).
 local preview = readFile(repo .. "/preview.png")
 local pw, ph = pngSize(preview)

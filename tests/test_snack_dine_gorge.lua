@@ -117,7 +117,7 @@ getSpecificPlayer = function(n) if n == 0 then return currentPlayer end end
 package.preload["ISUI/ISInventoryPaneContextMenu"] = function()
     ISInventoryPaneContextMenu = {}
     ISInventoryPaneContextMenu.addToolTip = function() return {} end
-    ISInventoryPaneContextMenu.getContainers = function() return "containers" end
+    ISInventoryPaneContextMenu.getContainers = function(character) return "containers" end
     ISInventoryPaneContextMenu.eatItem = function(item, percentage, player, openingRecipe, eatPercentage)
         if failEat then error("vanilla broke") end
         local playerObj = getSpecificPlayer(player)
@@ -152,10 +152,10 @@ end
 -- Opening recipes: HandcraftLogic works out the created item's script; instanceItem makes it.
 local scripts = {}
 instanceItem = function(name) return scripts[name] and scripts[name]() end
-HandcraftLogic = { new = function()
+HandcraftLogic = { new = function(player, craftBench, isoObject)
     local logic = { recipe = nil }
-    function logic:setContainers() end
-    function logic:setRecipeFromContextClick(recipe) self.recipe = recipe end
+    function logic:setContainers(containersToUse) end
+    function logic:setRecipeFromContextClick(recipe, inventoryItem) self.recipe = recipe end
     function logic:getRecipeData() if self.recipe.broken then error("no recipe data") end return {} end
     return logic
 end }

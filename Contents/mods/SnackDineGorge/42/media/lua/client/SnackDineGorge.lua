@@ -382,6 +382,7 @@ function SnackDineGorge.onOpenAndEat(items, percentage, player, openingRecipe, e
     local playerObj = getSpecificPlayer(player)
     local newEat = ISEatFoodAction.new -- Taste's, when called through asTaste
     local vanillaOnNewCraft = ISInventoryPaneContextMenu.OnNewCraft
+    ---@diagnostic disable-next-line: duplicate-set-field
     ISInventoryPaneContextMenu.OnNewCraft = function(selectedItem, recipe, p, all, _)
         -- No eat percentage: the recipe only opens the can.
         vanillaOnNewCraft(selectedItem, recipe, p, all, nil)
@@ -420,6 +421,7 @@ local TASTE_LABEL = "ContextMenu_SnackDineGorge_Taste"
 -- instead, so vanilla's eatItem queues a Taste with all its usual preparation.
 local function asTaste(fn, ...)
     local vanillaNew = ISEatFoodAction.new
+    ---@diagnostic disable-next-line: duplicate-set-field
     ISEatFoodAction.new = function(_, character, item, percentage)
         return SnackDineGorgeTasteAction:new(character, item, percentage)
     end

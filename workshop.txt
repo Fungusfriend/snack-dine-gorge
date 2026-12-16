@@ -1,17 +1,17 @@
 version=1
 title=Snack, Dine, Gorge
-description=Vanilla's Eat menu offers All, 1/2 and 1/4 of the item, however hungry you are. This mod replaces them with portions sized to a goal: a light snack, a balanced meal, or a feast.
+description=Replaces the All, 1/2 and 1/4 eat options with Gorge, Dine, and Snack, which eat dynamic portions based on your hunger. Also adds a Taste option for roleplay, which eats a token amount while playing a long eating animation.
 description=
 description=[img]TODO: Eat submenu showing Gorge, Dine, Snack and Taste, with a tooltip[/img]
 description=
 description=[h2]Features[/h2]
 description=[list]
-description=[*][b]Gorge[/b]: eat until you're Full to Bursting, or the whole item if that isn't enough. For when you want to put on weight.
+description=[*][b]Gorge[/b]: eat until you're Full to Bursting, or the whole item if that isn't enough. For when you want to indulge.
 description=[*][b]Dine[/b]: eat until you're no longer hungry and comfortably well fed, short of Stuffed. The everyday option.
 description=[*][b]Snack[/b]: eat toward no longer being hungry, at most 10 hunger. For eating light.
-description=[*][b]Consume[/b]: when the whole item fits within your hunger, Gorge is called Consume. When only one option is left, its name matches where it leaves you: Consume, Dine or Gorge.
+description=[*][b]Consume[/b]: when the item fits within your hunger, the highest option is Consume.
 description=[*][b]Food you drink[/b] (canned milk, hot drinks) is labeled Chug, Gulp, and Sip.
-description=[*][b]Open and Eat[/b] on unopened cans gets the same options, sized on the opened can.
+description=[*][b]Open and Eat[/b] on unopened cans gets the same options.
 description=[*][b]Fixed Portions[/b]: prefer fixed amounts? Turn it on in Options > Mods. Snack, Dine and Gorge then eat 10, 25 and 50 hunger.
 description=[*][b]Raw meat, fish and eggs[/b]: food that's dangerous to eat uncooked always gets the Fixed Portions amounts, even with Fixed Portions off. Cooked, it gets the usual portions.
 description=[/list]
@@ -34,28 +34,30 @@ description=
 description=[h2]Compatibility[/h2]
 description=[list]
 description=[*]Build 42.
-description=[*]Server and client: everyone needs it. The server provides the Snack limit and times Taste.
 description=[*]Safe to add to an existing save. It saves nothing on items or characters, so removing it just brings back vanilla's menu. Fixed Portions settings stay in each player's mod options file.
 description=[*]Replaces vanilla's Eat submenu, including Open and Eat's. Mods that change the same menus may conflict.
 description=[*]Companion to [url=https://github.com/Fungusfriend/sip-gulp-chug]Sip, Gulp, Chug[/url], which does the same for drinking from bottles and other containers. Each works with or without the other.
 description=[/list]
-description=
-description=[h2]Technical Info[/h2]
-description=Tested on a dedicated server with one player, together with Sip, Gulp, Chug: the server's Snack limit, the amounts eaten, the food moodles and Open and Eat all carried over correctly, including after relogging. Fixed Portions is newer and not yet tested in multiplayer.
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
 description=[*]Dine shows no moodle. The game tracks Satiated and Well Fed but never draws them; only Stuffed and Full to Bursting appear. This is vanilla.
 description=[*]Gorge and Light Gorge can eat almost the same when Gorge would finish the item.
 description=[*]In multiplayer, Open and Eat > Taste takes vanilla's short eating time and may eat 1 or 2 hunger.
+description=[*]Fixed Portions and the portions for food that's dangerous to eat uncooked are not yet tested in multiplayer.
+description=[*]Not yet tested with several players at once or over a laggy connection.
 description=[/list]
+description=
+description=[h2]Credits[/h2]
+description=Mod icon: [url=https://smashicons.com]Icons by Smash Icons[/url]
+description=Preview image and poster font: [url=https://fonts.google.com/specimen/Playwrite+NZ+Basic]Playwrite NZ Basic[/url] by TypeTogether, Veronika Burian and José Scaglione (SIL Open Font License)
 description=
 description=[h2]Bug reports and ideas[/h2]
 description=[url=https://github.com/Fungusfriend/snack-dine-gorge/issues/new/choose]Open an issue on GitHub[/url] to submit bugs and feature ideas. The linked form will ask for details.
 description=
 description=[h2]Source[/h2]
 description=Source code and details of how it works: [url=https://github.com/Fungusfriend/snack-dine-gorge]GitHub[/url]
-description=License: GPL-3.0-or-later.
+description=License: GPL-3.0-or-later, except the mod icon, which is Smash Icons' (see Credits).
 description=
 description=[h2]AI disclosure[/h2]
 description=Assisted by Claude Opus 5.5. The AI reads PZ bytecode and writes code, docs, commits, and pull requests on my behalf. Everything it generates, I review. I test my mods thoroughly before upload. I'm an experienced software developer, and I ensure it applies good coding and security practices.

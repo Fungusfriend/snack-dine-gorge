@@ -153,3 +153,38 @@ text, so an emoji or added word would break links to the entry.
   it for the purposes of health gain is backwards anyway.
 - **Rejected:** New sandbox options for these amounts; always using 10, 25 and 50; a tooltip note line.
 - **By:** Fungusfriend
+
+### Playwrite NZ Basic for the preview image and poster
+
+- **Date:** 2026-12-15
+- **Decision:** `preview.png` and the `mod.info` poster are a text logo of the mod's name in Playwrite NZ Basic by
+  TypeTogether (Veronika Burian, José Scaglione; SIL Open Font License), drawn from `art/preview.html` with pz-tools'
+  `Export-PzPreview.ps1`, and credited on the Workshop page. The colors come from the mod icon's pizza.
+- **Reason:** It looks like a font a diner would use for its advertisements.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### ~~Use a Flaticon pizza icon as the mod icon~~
+
+- **Status:** ❌ Superseded 2026-12-16 by [Use a Smash Icons pizza icon as the mod icon](#use-a-smash-icons-pizza-icon-as-the-mod-icon)
+- **Date:** 2026-12-15
+- **Decision:** The mod's `icon=` is Magnific's pizza icon from Flaticon, credited on the Workshop page with
+  Flaticon's attribution ("Pizza icons created by Magnific - Flaticon", linking
+  https://www.flaticon.com/free-icons/pizza). The icon isn't covered by the GPL; the README says so. It ships as
+  `common/snackdinegorge_icon.png`, 32×32.
+- **Reason:** Found in a search for food icons. The colors of pizza fit nicely with the colors I'm using for
+  sip-gulp-chug, which are amber shades matching its beer icon.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend
+
+### Use a Smash Icons pizza icon as the mod icon
+
+- **Date:** 2026-12-16
+- **Decision:** The mod's `icon=` is a pixel-art pizza icon from Smash Icons, shrunk losslessly from its 512×512
+  download (32×32 pixel art drawn 16 times larger) to `common/snackdinegorge_icon.png`, 32×32. Its license doesn't
+  require attribution, but the Modding Policy does, so the Workshop page credits it with the wording the license
+  suggests ("Icons by Smash Icons", linking https://smashicons.com). The icon isn't covered by the GPL; the README
+  says so. The preview image and poster colors come from this icon.
+- **Reason:** The previous icon was from Magnific, which is known to distribute AI-generated art.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend

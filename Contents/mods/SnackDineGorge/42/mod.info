@@ -1,5 +1,9 @@
 name=Snack, Dine, Gorge
 id=SnackDineGorge
-description=Replaces the All / 1/2 / 1/4 eat options with Gorge, Dine and Snack, which eat however much a goal takes: until Full to Bursting, until well fed, or a light snack.
-versionMin=42.0.0
-modversion=0.2.0
+description=Replaces the All, 1/2 and 1/4 eat options with Gorge, Dine, and Snack, which eat dynamic portions based on your hunger. Also adds a Taste option for roleplay, which eats a token amount while playing a long eating animation.
+author=Fungusfriend
+url=https://github.com/Fungusfriend/snack-dine-gorge
+poster=snackdinegorge_poster.png
+icon=snackdinegorge_icon.png
+versionMin=42.0
+modversion=0.2.1

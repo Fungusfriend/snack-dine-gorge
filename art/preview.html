@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 Fungusfriend
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  Source of the Workshop thumbnail, preview.png (512x512), and the mod's poster (256x256, ?size=256, which scales
+  the whole page down). Render them with pz-tools' scripts\Export-PzPreview.ps1 snack-dine-gorge (and -Poster); the
+  steps are in pz-tools' docs\WORKSHOP-PAGE.md, "Preview image and poster".
+  The font, Playwrite NZ Basic by TypeTogether (Veronika Burian, José Scaglione; SIL Open Font License), loads from
+  Google Fonts, so rendering needs internet access. Colors come from the mod icon's pizza: cheese, crust and
+  pepperoni, from Snack to Gorge.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snack, Dine, Gorge preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playwrite+NZ+Basic:wght@100..400&display=block">
+<style>
+  :root {
+    --font: "Playwrite NZ Basic";
+    /* Playwrite NZ Basic has one axis, wght 100 to 400; the heaviest reads best at thumbnail size. */
+    --font-settings: "wght" 400;
+    --font-size: 136px;      /* the longest line should nearly fill the width */
+    --line-height: 1.08;
+    --padding: 24px;
+    --raise: 10px;           /* the descender of Gorge's g sits the block low; this centers the ink */
+    --stroke: 2px;           /* same-color outline: thickens the strokes so they hold up at thumbnail size */
+
+    --background: #1f2430;
+    --snack: #fde047;        /* the icon's cheese */
+    --dine: #ea580c;         /* the icon's crust */
+    --gorge: #ef4444;        /* the icon's pepperoni highlight */
+  }
+  html, body {
+    margin: 0;
+    width: 512px;
+    height: 512px;
+    overflow: hidden;
+    background: var(--background);
+  }
+  .logo {
+    box-sizing: border-box;
+    width: 512px;
+    height: 512px;
+    padding: 0 var(--padding);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-family: var(--font), sans-serif;
+    font-variation-settings: var(--font-settings);
+    font-size: var(--font-size);
+    line-height: var(--line-height);
+    -webkit-text-stroke: var(--stroke) currentColor;
+    transform: translateY(calc(-1 * var(--raise)));
+  }
+  .logo span { display: block; white-space: nowrap; text-align: center; }
+  .snack { color: var(--snack); }
+  .dine  { color: var(--dine); }
+  .gorge { color: var(--gorge); }
+</style>
+<script>
+  // ?size=256 draws the same 512px layout scaled down, so text stays sharp at the smaller size.
+  const size = Number(new URLSearchParams(location.search).get("size")) || 512;
+  document.documentElement.style.zoom = size / 512;
+</script>
+</head>
+<body>
+<div class="logo" aria-label="Snack, Dine, Gorge">
+  <span class="snack">Snack,</span>
+  <span class="dine">Dine,</span>
+  <span class="gorge">Gorge</span>
+</div>
+</body>
+</html>

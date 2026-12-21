@@ -64,6 +64,20 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 |---|---|---|
 | 24 | **Both menus.** Canned milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a water bottle shows sip-gulp-chug's. Neither menu shows duplicate or vanilla options. | 2026-12-20 |
 
+### With Reishi Balm (Vanilla Fixes)
+
+Single player in debug mode, since the Eaten Food Timer control doesn't stick in multiplayer. Load both mods, with Reishi
+Balm 0.10.0 or later. The label depends on the estimated eating time only in a narrow range, so set the values exactly:
+
+1. Spawn a Jar of Potatoes (Open) (`Base.CannedPotato_Open`), and in Edit Item set its hunger to `-1` (100 hunger).
+2. Turn on Fixed Portions with its Gorge slider at 80, eat Gorge (the jar now shows 20), then turn Fixed Portions off.
+3. In the debugger, set Hunger to 0.20 and the Eaten Food Timer to 1500, then open the jar's Eat menu within 10 seconds.
+   The timer drains 48 a second: set both again before each try.
+
+| # | Case | Last run |
+|---|---|---|
+| 25 | **Label follows Reishi Balm's fix.** With its "Fix: eating all of a partly eaten item" option on (the default), the menu is Gorge `-20 (all of it)`, Snack, Taste. With the option off (restart the game after changing it), or without Reishi Balm, the first option reads Dine `-20 (all of it)` instead. No Lua errors in any of them. | |
+
 ## Results
 
 | Build | Server type | Date | Pass / fail | Notes |

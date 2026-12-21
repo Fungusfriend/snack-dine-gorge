@@ -381,6 +381,69 @@ check("Dine and Snack both finishing the item: one option, relabelled Dine", nam
 menu = eatMenu(player(0.1, 0), food(0.25, { raw = 0.25, base = 0.5 }))
 check("partly eaten item: Snack's percentage is of the whole item", near(menu.options[3].param1, 0.1 / 0.25 * 0.25 / 0.5))
 
+-- Reishi Balm's partly eaten fix: an eat that finishes a partly eaten item is timed on what's left, not on the whole
+-- item. The estimate follows it when it's loaded and on. The item here has 20.5 of its 100 points left: finishing it is
+-- 1092 ticks in vanilla (3 loops), 396 with the fix (1 loop). TESTING.md case 25 uses the same numbers. The stand-in
+-- copies the fix's two functions the mod calls.
+local function reishiBalm(on)
+    return { PartlyEaten = {
+        isOn = function() return on end,
+        percentageFor = function(item, percentage)
+            return math.min(percentage, item:getHungChange() / item:getBaseHunger())
+        end,
+    } }
+end
+local function partlyEaten() return food(0.205, { raw = 0.205, base = 1 }) end
+-- Timer after finishing that item from 1500, then the menu at hunger 20 (0.5 points under what's left).
+local function withFix(fix)
+    ReishiBalm = fix
+    local after = S.computeBites(player(0.2, 1500), partlyEaten()).timerAfter(0.205)
+    local m = eatMenu(player(0.2, 1500), partlyEaten())
+    ReishiBalm = nil
+    return after, names(m), m
+end
+local vanillaAfter, fixedAfter = (1500 - 1092) + 0.205 * 13000, (1500 - 396) + 0.205 * 13000
+local after, listed, vanillaMenu = withFix(nil)
+check("no Reishi Balm: finishing a partly eaten item is timed as the whole item", near(after, vanillaAfter))
+check("no Reishi Balm: estimate within Well Fed, labelled Dine", listed == "Dine,Snack,Taste")
+local fixedMenu
+after, listed, fixedMenu = withFix(reishiBalm(true))
+check("partly eaten fix on: timed on what's left", near(after, fixedAfter))
+check("partly eaten fix on: estimate past Well Fed, labelled Gorge", listed == "Gorge,Snack,Taste")
+check("partly eaten fix on: the option still passes 1 to the eat action",
+    fixedMenu.options[1].param1 == 1 and vanillaMenu.options[1].param1 == 1)
+after, listed = withFix(reishiBalm(false))
+check("partly eaten fix off: vanilla's timing", near(after, vanillaAfter) and listed == "Dine,Snack,Taste")
+
+-- Anything unexpected falls back to vanilla's timing without an error.
+local function broken(change)
+    local fix = reishiBalm(true)
+    change(fix.PartlyEaten)
+    return fix
+end
+for _, case in ipairs({
+    { "another version without the fix", {} },
+    { "isOn missing", broken(function(f) f.isOn = nil end) },
+    { "percentageFor missing", broken(function(f) f.percentageFor = nil end) },
+    { "isOn errors", broken(function(f) f.isOn = function() error("broken") end end) },
+    { "percentageFor errors", broken(function(f) f.percentageFor = function() error("broken") end end) },
+    { "percentageFor returns nothing", broken(function(f) f.percentageFor = function() end end) },
+}) do
+    local ok, result, labels = pcall(withFix, case[2])
+    ReishiBalm = nil
+    check("Reishi Balm, " .. case[1] .. ": vanilla's timing",
+        ok and near(result, vanillaAfter) and labels == "Dine,Snack,Taste")
+end
+
+-- A full item, and an option that eats less than what's left, are timed the same with the fix.
+ReishiBalm = reishiBalm(true)
+b = S.computeBites(player(0.1, 1000), food(0.5))
+check("partly eaten fix on, full item: same estimate", near(b.timerAfter(0.5), (1000 - 744) + 0.5 * 13000))
+b = S.computeBites(player(0.1, 1000), food(0.35, { raw = 0.35, base = 1 }))
+check("partly eaten fix on, eating less than what's left: same estimate",
+    near(b.timerAfter(0.31), (1000 - 744) + 0.31 * 13000))
+ReishiBalm = nil
+
 -- Dangerous uncooked food: the Fixed Portions amounts (here the defaults, 50 / 25 / 10: no options API), even with
 -- Fixed Portions off, whatever the character's hunger or timer.
 local function params(m)

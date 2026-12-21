@@ -73,6 +73,12 @@ the same: the eat action takes its amount as a fraction of the whole item, and a
 hunger left, canceling halfway eats half the whole can, which is all of it. On a full item a cancel eats part of it as
 expected.
 
+[Reishi Balm (Vanilla Fixes)](https://github.com/Fungusfriend/reishi-balm) fixes this: with it, finishing a partly eaten
+item takes only as long as eating what's left, and canceling eats a share of that. Snack, Dine, Gorge doesn't need it, but
+checks for it: the health from food timer counts down while you eat, so the mod estimates the eating time, and it uses the
+shorter time when Reishi Balm's fix is on. Portions are the same either way. Only the largest option's label (Dine or
+Gorge) can differ, when what's left of the item is barely more than your hunger.
+
 Food you drink (canned milk, hot drinks and so on: items whose menu option is "Drink") gets the same amounts, labelled
 **Chug / Gulp / Sip** instead of Gorge / Dine / Snack.
 

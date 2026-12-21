@@ -124,9 +124,24 @@ local function eatArgument(food, fraction)
     return fraction
 end
 
+-- The percentage the eat will really be timed on. Vanilla times an eat that finishes the item (percentage 1) as if the
+-- item were whole, even when part of it is gone. Reishi Balm's partly eaten fix, when that mod is loaded and the fix is
+-- on, lowers the percentage to what's left. Asked each time the menu is built, so mod order and option changes don't
+-- matter. Without the fix, or if it changed or fails, this returns `percentage`: vanilla's timing.
+local function timedPercentage(food, percentage)
+    local fix = ReishiBalm and ReishiBalm.PartlyEaten
+    if not fix then return percentage end
+    local ok, lowered = pcall(function()
+        return fix.isOn() and fix.percentageFor(food, percentage)
+    end)
+    if ok and type(lowered) == "number" then return lowered end
+    return percentage
+end
+
 -- Rough length of the eating action, in ticks. The health from food timer keeps counting down while
 -- we eat, and the bite is only applied when the action ends.
 local function estimateEatTicks(playerObj, food, percentage)
+    percentage = timedPercentage(food, percentage)
     local ok, ticks = pcall(ISEatFoodAction.getDuration,
         { character = playerObj, item = food, percentage = percentage, useUtensil = false })
     if not ok or type(ticks) ~= "number" then ticks = 3 * 232 end

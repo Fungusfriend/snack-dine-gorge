@@ -7,7 +7,7 @@ of the item a goal takes:
 |---|---|---|
 | Gorge | Enough to fill the health from food timer to the middle of **Full to Bursting**, or the whole item if that isn't enough | Always |
 | Dine  | Enough to bring hunger to 0, then fill the health from food timer to the middle of **Well Fed** | Dine would eat less than Gorge |
-| Snack | Your hunger down to 0, at most `SnackMax` hunger (default 10) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
+| Snack | Your hunger down to 0, at most the Snack limit (a mod option, default 10 hunger) | Snack would eat less than Dine (or Gorge, if Dine is hidden) |
 | Taste | 1 hunger point off the item's displayed hunger, taking as long as vanilla's longest eat | Always, last |
 
 **Taste** is for roleplay: you go through a full meal or drink (3 eating loops, about 14.5 seconds for food and 10.7 for
@@ -101,7 +101,7 @@ displayed hunger instead of portions sized to your hunger and health from food t
 The three amounts are sliders on the same page (1 to 100). Like Taste, each lands the item halfway between two shown values,
 so its shown hunger drops by exactly that many points. An option that would eat no more than a smaller one is hidden, so when
 the item holds less, only the smallest option that finishes it is listed, marked "(all of it)". For example, an item showing 18
-lists Dine (-18, all of it), Snack (-10) and Taste. Keep Snack below Dine below Gorge, or the one out of order is hidden. Fixed Portions ignores the `SnackMax` sandbox option, and has no Consume or Light Gorge labels. Food you
+lists Dine (-18, all of it), Snack (-10) and Taste. Keep Snack below Dine below Gorge, or the one out of order is hidden. Fixed Portions ignores the Snack limit, and has no Consume or Light Gorge labels. Food you
 drink still says Chug, Gulp and Sip.
 
 Fixed Portions is a per-player setting: it is saved on each player's machine (`ModOptions.ini`), so in multiplayer each player
@@ -123,7 +123,7 @@ menus and share no code. You can run either one alone, or both together.
 
 Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
 
-- **Hunger:** hunger points in the UI are hunger × 100. Snack eats `min(hunger, SnackMax / 100)`, plus a hair so it reaches 0
+- **Hunger:** hunger points in the UI are hunger × 100. Snack eats `min(hunger, Snack limit / 100)`, plus a hair so it reaches 0
   when within the cap. It doesn't follow hunger moodle levels, which would shrink Snack to a crumb just past each threshold.
 - **Food eaten moodles** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that
   drains at a steady rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain
@@ -146,13 +146,13 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
   converted to the "fraction of the whole item" argument that `ISEatFoodAction` expects. If less than 1 hunger would be left, the
   game eats the rest anyway.
 
-## Sandbox options (page "Snack, Dine, Gorge")
-
-- `SnackDineGorge.SnackMax`: default 10 hunger points. 0 removes the cap, so Snack always eats your hunger down to 0
-  (then usually matching Dine's first step; Dine is still listed because it also fills the timer). Not used in Fixed Portions.
-
 ## Mod options (Options → Mods, per player)
 
+The mod has no sandbox options: everything is set by each player.
+
+- **Snack limit (hunger points)**: the most a Snack eats, default 10. 0 removes the cap, so Snack always eats your hunger
+  down to 0 (then usually matching Dine's first step; Dine is still listed because it also fills the timer). Not used in
+  Fixed Portions.
 - **Fixed Portions**: off by default. See [Fixed Portions](#fixed-portions).
 - **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25 and 50. Also used for food
   that's dangerous uncooked, even with Fixed Portions off.

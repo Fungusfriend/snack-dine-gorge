@@ -1,5 +1,7 @@
 {
     "UI_SnackDineGorge_Options": "Snack, Dine, Gorge",
+    "UI_SnackDineGorge_SnackLimit": "Snack limit (hunger points)",
+    "UI_SnackDineGorge_SnackLimit_tooltip": "The most hunger a Snack takes away. A Snack eats your hunger down to 0, but never more than this. 0 removes the limit. Fixed Portions doesn't use it.",
     "UI_SnackDineGorge_FixedPortions": "Fixed Portions",
     "UI_SnackDineGorge_FixedPortions_tooltip": "Snack, Dine and Gorge eat fixed amounts of the item's hunger (set below) instead of portions sized to your hunger and the health from food timer. On food you drink they are Sip, Gulp and Chug. Taste is unchanged.",
     "UI_SnackDineGorge_FixedSnack": "Fixed Portions: Snack (hunger points)",

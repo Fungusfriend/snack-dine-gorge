@@ -20,7 +20,6 @@ end
 local function near(a, b) return type(a) == "number" and math.abs(a - b) < 1e-9 end
 
 -- Stubs ---------------------------------------------------------------------
-SandboxVars = {}
 local usedKeys = {}
 getText = function(key, ...)
     usedKeys[key] = true
@@ -233,22 +232,26 @@ local function tip(option) return option.toolTip and option.toolTip.description 
 -- Targets with S = 1600: Dine 2400, Well Fed top 3200, Light Gorge 4000, Gorge (4800 + 11000) / 2 = 7900.
 -- Uncooked food adds 13000 timer per hunger unit eaten.
 local b = S.computeBites(player(0.3, 0), food(0.5))
-check("hungry: Snack capped at SnackMax 10 points", near(b.snack, 0.10))
+check("hungry: Snack capped at the default Snack limit, 10 points", near(b.snack, 0.10))
 check("hungry: Dine eats to hunger 0 (+epsilon)", near(b.dine, 0.302))
 check("hungry: Gorge fills the timer to 7900", near(b.gorge, 7900 / 13000))
 check("hungry: no split menu", b.split == nil)
 check("hungry: hunger reported", b.hunger == 0.3)
 
-SandboxVars = { SnackDineGorge = { SnackMax = 0 } }
+-- The Snack limit comes from SnackDineGorge.snackLimit (the options file, loaded further down); stand-ins here.
+S.snackLimit = function() return 0 end
 b = S.computeBites(player(0.3, 0), food(0.5))
-check("SnackMax 0: no cap, Snack eats to hunger 0", near(b.snack, 0.302))
-SandboxVars = { SnackDineGorge = { SnackMax = 5 } }
+check("Snack limit 0: no cap, Snack eats to hunger 0", near(b.snack, 0.302))
+S.snackLimit = function() return 5 end
 b = S.computeBites(player(0.3, 0), food(0.5))
-check("SnackMax 5: 5 points", near(b.snack, 0.05))
-SandboxVars = { SnackDineGorge = { SnackMax = -3 } }
+check("Snack limit 5: 5 points", near(b.snack, 0.05))
+S.snackLimit = function() return -3 end
 b = S.computeBites(player(0.3, 0), food(0.5))
-check("negative SnackMax falls back to 10", near(b.snack, 0.10))
-SandboxVars = {}
+check("negative Snack limit falls back to 10", near(b.snack, 0.10))
+S.snackLimit = function() return "x" end
+b = S.computeBites(player(0.3, 0), food(0.5))
+check("non-number Snack limit falls back to 10", near(b.snack, 0.10))
+S.snackLimit = nil
 b = S.computeBites(player(0.001, 0), food(0.5))
 check("nearly full: Snack is at least the smallest bite (1 point)", near(b.snack, 0.01))
 
@@ -557,8 +560,16 @@ PZAPI = { ModOptions = {
     load = function() loaded = loaded + 1 end,
 } }
 dofile(root .. "/client/SnackDineGorgeOptions.lua")
-check("options registered", controls.FixedPortions ~= nil and controls.FixedSnack ~= nil
+check("options registered", controls.SnackLimit ~= nil and controls.FixedPortions ~= nil and controls.FixedSnack ~= nil
     and controls.FixedDine ~= nil and controls.FixedGorge ~= nil)
+check("Snack limit: 10 by default", S.snackLimit() == 10 and near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.10))
+controls.SnackLimit.value = 5
+check("Snack limit slider at 5: Snack eats 5 points", near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.05))
+controls.SnackLimit.value = 0
+check("Snack limit slider at 0: no cap", near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.302))
+controls.SnackLimit.value = 7.6
+check("Snack limit slider rounds to whole points", S.snackLimit() == 8)
+controls.SnackLimit.value = 10
 check("Fixed Portions off by default", S.fixedAmounts() == nil)
 local sliderAmounts = S.portionAmounts()
 check("portionAmounts: the sliders' defaults while Fixed Portions is off",
@@ -618,7 +629,7 @@ local function readFile(path)
 end
 local media = repo .. "/Contents/mods/SnackDineGorge/42/media"
 local translations = {}
-for _, file in ipairs({ "ContextMenu", "Sandbox", "Tooltip", "UI" }) do
+for _, file in ipairs({ "ContextMenu", "Tooltip", "UI" }) do
     local text = readFile(media .. "/lua/shared/Translate/EN/" .. file .. ".json")
     check("Translate/EN/" .. file .. ".json found", text ~= nil)
     for key in (text or ""):gmatch('"([^"]+)"%s*:') do translations[key] = true end
@@ -635,19 +646,13 @@ for key in pairs(usedKeys) do
 end
 check("every text the mod uses is translated (missing: " .. table.concat(missing, ", ") .. ")", #missing == 0)
 
-local sandbox = readFile(media .. "/sandbox-options.txt") or ""
-local defaults = {}
-for name, body in sandbox:gmatch("option%s+SnackDineGorge%.(%w+)%s*=%s*(%b{})") do
-    defaults[name] = tonumber(body:match("default%s*=%s*([%d%.]+)"))
-    check("sandbox option " .. name .. " translated",
-        translations["Sandbox_SnackDineGorge_" .. name] and translations["Sandbox_SnackDineGorge_" .. name .. "_tooltip"])
-end
-check("sandbox page translated", translations["Sandbox_SnackDineGorge"] == true)
-check("sandbox-options.txt has SnackMax", defaults.SnackMax ~= nil)
-SandboxVars = {}
-local fallback = S.computeBites(player(0.9, 0), food(1)).snack
-SandboxVars = { SnackDineGorge = defaults }
-check("SnackMax fallback matches sandbox-options.txt default", near(S.computeBites(player(0.9, 0), food(1)).snack, fallback))
+-- The Snack limit is a mod option now: no sandbox options are left, and both files agree on the default.
+check("no sandbox-options.txt", readFile(media .. "/sandbox-options.txt") == nil)
+check("no Translate/EN/Sandbox.json", readFile(media .. "/lua/shared/Translate/EN/Sandbox.json") == nil)
+local mainSource = readFile(root .. "/client/SnackDineGorge.lua") or ""
+check("Snack limit default is the same in both files",
+    mainSource:match("SNACK_LIMIT_DEFAULT = (%d+)") ~= nil
+    and mainSource:match("SNACK_LIMIT_DEFAULT = (%d+)") == optionsSource:match("SNACK_LIMIT_DEFAULT = (%d+)"))
 
 print(string.format("%d/%d passed", count - fails, count))
 os.exit(fails == 0 and 0 or 1)

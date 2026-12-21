@@ -5,6 +5,9 @@
     Snack, Dine, Gorge: per-player options (Options > Mods), saved on each player's machine
     in ModOptions.ini.
 
+    Snack limit caps how much a Snack eats, in hunger points (default 10, 0 means no cap).
+    Fixed Portions doesn't use it.
+
     Fixed Portions swaps the goal-based portions for fixed amounts of the item's hunger:
     Snack, Dine and Gorge eat 10, 25 and 50 points by default. Taste is unchanged.
     Food that is dangerous uncooked always gets these amounts, even with Fixed Portions off.
@@ -14,13 +17,16 @@ SnackDineGorge = SnackDineGorge or {}
 
 local OPTIONS_ID = "SnackDineGorge"
 local FIXED_DEFAULTS = { snack = 10, dine = 25, gorge = 50 }
+local SNACK_LIMIT_DEFAULT = 10
 local MAX_POINTS = 100
 
-local options, fixedPortions, sliders = nil, nil, {}
+local options, fixedPortions, snackLimitSlider, sliders = nil, nil, nil, {}
 
 -- PZAPI.ModOptions is Build 42's own options API; without it, Fixed Portions stays off.
 if PZAPI and PZAPI.ModOptions then
     options = PZAPI.ModOptions:create(OPTIONS_ID, "UI_SnackDineGorge_Options")
+    snackLimitSlider = options:addSlider("SnackLimit", "UI_SnackDineGorge_SnackLimit", 0, MAX_POINTS, 1,
+        SNACK_LIMIT_DEFAULT, "UI_SnackDineGorge_SnackLimit_tooltip")
     fixedPortions = options:addTickBox("FixedPortions", "UI_SnackDineGorge_FixedPortions", false,
         "UI_SnackDineGorge_FixedPortions_tooltip")
     sliders.snack = options:addSlider("FixedSnack", "UI_SnackDineGorge_FixedSnack", 1, MAX_POINTS, 1,
@@ -40,6 +46,13 @@ end
 local function points(slider, default)
     local v = slider and tonumber(slider:getValue())
     if not v or v < 1 then return default end
+    return math.floor(v + 0.5)
+end
+
+-- The most hunger points a Snack eats; 0 means no cap. Without the options API, the default.
+function SnackDineGorge.snackLimit()
+    local v = snackLimitSlider and tonumber(snackLimitSlider:getValue())
+    if not v or v < 0 then return SNACK_LIMIT_DEFAULT end
     return math.floor(v + 0.5)
 end
 

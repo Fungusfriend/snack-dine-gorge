@@ -188,3 +188,12 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** The previous icon was from Magnific, which is known to distribute AI-generated art.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Companion links: GitHub in the README, Workshop on the Workshop page
+
+- **Date:** 2026-12-20
+- **Decision:** Links to Sip, Gulp, Chug point to its GitHub repo in the README and to its Workshop page
+  (https://steamcommunity.com/sharedfiles/filedetails/?id=3860099673) in `workshop.txt`.
+- **Reason:** People reading the README are probably on GitHub already, so that's where its link should point.
+- **Rejected:** The Workshop page in the README too (offered by Claude).
+- **By:** Fungusfriend

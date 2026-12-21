@@ -113,7 +113,7 @@ Once it's cooked, it gets the usual portions.
 
 ## Companion to Sip, Gulp, Chug
 
-[Sip, Gulp, Chug](../sip-gulp-chug) does the same for the **Drink** submenu of fluid containers. The two mods touch different
+[Sip, Gulp, Chug](https://github.com/Fungusfriend/sip-gulp-chug) does the same for the **Drink** submenu of fluid containers. The two mods touch different
 menus and share no code. You can run either one alone, or both together.
 
 ## How the game decides (Build 42)

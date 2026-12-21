@@ -8,3 +8,9 @@
 
 ## Terms
 - Call it the "health from food timer", matching the game's `HealthFromFoodTimer` (the in-game debugger shows it as "Eaten Food Timer").
+
+## Dependencies on other mods
+- Reishi Balm (repo `reishi-balm`), optional: `estimateEatTicks` in `SnackDineGorge.lua` calls
+  `ReishiBalm.PartlyEaten.isOn()` and `ReishiBalm.PartlyEaten.percentageFor(item, percentage)`, to time an eat that
+  finishes a partly eaten item on what's left. If either is renamed there, update it here: a missing one falls back to
+  vanilla's timing without an error. If the fix is retired because vanilla fixed the bug, remove the check.

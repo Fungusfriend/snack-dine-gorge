@@ -218,3 +218,16 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
+
+### Eating time estimate follows Reishi Balm's partly eaten fix
+
+- **Date:** 2026-12-21
+- **Decision:** When the menu is built, the eating time estimate checks for Reishi Balm's partly eaten fix by name
+  (`ReishiBalm.PartlyEaten.isOn` and `percentageFor`). When it's on, an option that finishes a partly eaten item is
+  timed on what's left. Otherwise, or if the check fails, it's timed as vanilla does, on the whole item.
+- **Reason:** So the estimate is correct with or without the fix. It only affects the largest option's label (Dine or
+  Gorge), when what's left is barely more than the character's hunger; portions don't change.
+- **Rejected:** Building a throwaway `ISEatFoodAction` and reading its `maxTime`. It would follow any mod that changes
+  eating times, but it runs vanilla's constructor and every mod's wrapper of it several times per menu, and would also
+  change the estimate for utensils.
+- **By:** Fungusfriend (follow the fix, the named check); Claude (the approaches)

@@ -15,6 +15,7 @@
         "isServer",
         "ISTimedActionQueue",
         "PZAPI",
+        "ReishiBalm",
         "SandboxVars"
     ]
 }

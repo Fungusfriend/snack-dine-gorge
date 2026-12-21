@@ -39,7 +39,7 @@ description=[list]
 description=[*]Build 42.
 description=[*]Safe to add to an existing save. It saves nothing on items or characters, so removing it just brings back vanilla's menu. Fixed Portions settings stay in each player's mod options file.
 description=[*]Replaces vanilla's Eat submenu, including Open and Eat's. Mods that change the same menus may conflict.
-description=[*]Companion to [url=https://github.com/Fungusfriend/sip-gulp-chug]Sip, Gulp, Chug[/url], which does the same for drinking from bottles and other containers. Each works with or without the other.
+description=[*]Companion to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860099673]Sip, Gulp, Chug[/url], which does the same for drinking from bottles and other containers. Each works with or without the other.
 description=[/list]
 description=
 description=[h2]Technical info[/h2]

@@ -1,7 +1,7 @@
 # Testing Snack, Dine, Gorge
 
 The mod was written and tested in single player. The multiplayer cases below cover what multiplayer could break:
-- whether the client reads the server's sandbox settings,
+- whether each player's own options apply (the mod has no sandbox options),
 - whether the server accepts non-vanilla eat fractions.
 
 Tested together with Sip, Gulp, Chug: one server run covers both mods (see "Both mods together").
@@ -12,12 +12,7 @@ Follow `pz-tools\docs\MP-TEST-SETUP.md` (server choice, dedicated server, logs, 
 
 - Deploy: `..\pz-tools\scripts\Deploy-PzMods.ps1 snack-dine-gorge` (with `sip-gulp-chug` to test both).
 - Server `servertest.ini`: `Mods=SnackDineGorge` (or `Mods=SnackDineGorge;SipGulpChug`).
-- Sandbox value, set on the server so it differs from the default (`servertest_SandboxVars.lua`):
-  ```lua
-  SnackDineGorge = {
-      SnackMax = 5,
-  },
-  ```
+- Snack limit: set it to 5 on the client (Options > Mods > Snack, Dine, Gorge), so it differs from the default.
 
 ## Cases
 
@@ -32,9 +27,9 @@ Volume: test sounds with Sound Volume above 50%.
 
 | # | Case | Last run |
 |---|---|---|
-| 1 | **No errors.** Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `ERROR` and `tried to call nil`. | 2026-12-20 |
-| 2 | **Sandbox page.** The Sandbox Options page, viewed from the client in admin, shows the values set on the server. | 2026-12-20 |
-| 3 | **Sandbox sync.** Snack's tooltip reads `Hunger: -5`, not `-10`. If it says -10, the client didn't get the server's SnackMax. | 2026-12-20 |
+| 1 | **No errors.** Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `ERROR` and `tried to call nil`. | |
+| 2 | **No sandbox page.** The Sandbox Options page, viewed from the client in admin, has no Snack, Dine, Gorge page, and the server console shows no error about one. | |
+| 3 | **Snack limit.** With the Snack limit at 5, Snack's tooltip reads `Hunger: -5`, not `-10`, and Snack eats 5. Set it to 0 and apply, without restarting: at high hunger, Snack eats your hunger down to 0. | |
 | 4 | **Odd fraction accepted.** Eat Dine and note its tooltip value N. Hunger drops by about N, and the item loses about N. Relog: the item still shows the reduced amount, not snapped to ¼ / ½ / all and not refilled. | 2026-12-20 |
 | 5 | **Timer.** After Dine the Eaten Food Timer is about 2400 (±300) and no moodle shows. After Gorge it is about 7900 and Full to Bursting shows. Relog: the moodle and timer are still there. | 2026-12-20 |
 | 6 | **Split menu.** At hunger 0 with the timer at 2400 or more, the menu shows Gorge and Light Gorge only. | 2026-12-20 |
@@ -46,7 +41,7 @@ Volume: test sounds with Sound Volume above 50%.
 | 12 | **Taste.** Listed last; its tooltip reads `Hunger: -1`. It takes about 14.5 s (3 eating loops), finishes normally, and the item's shown hunger drops by 1. Relog: still 1 lower. On drinkable food it takes about 11 s. | 2026-12-20 |
 | 13 | **Taste note.** Taste's tooltip has a second line under `Hunger: -1`: `A slow, savoring nibble.` on food, and `A slow, savoring drink.` on drinkable food (canned milk, a hot drink). No other option shows it. | 2026-12-20 |
 | 14 | **Taste with Open and Eat.** On an unopened can, Open and Eat → Taste opens the can and eats a token bite. In multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and eats a whole percentage of the can (shown hunger 1 or 2 lower). Both expected. Relog: the opened can keeps the reduced amount. | 2026-12-20 |
-| 15 | **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone. At high hunger, on an item showing exactly the Snack cap (5 with the test sandbox value; eat it down with Taste), the menu is Consume `(all of it)` and Taste only: Snack would leave less than 1 point, which the game eats too, so it is hidden. | 2026-12-20 |
+| 15 | **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone. At high hunger, on an item showing exactly the Snack limit (5 in the test setup; eat it down with Taste), the menu is Consume `(all of it)` and Taste only: Snack would leave less than 1 point, which the game eats too, so it is hidden. | |
 
 ### Fixed Portions
 
@@ -54,13 +49,13 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 | # | Case | Last run |
 |---|---|---|
-| 16 | **Options page.** The page shows Fixed Portions (off) and three sliders at 10, 25 and 50. Changes survive a game restart. | 2026-12-20 |
+| 16 | **Options page.** The page shows Snack limit at 10, then Fixed Portions (off) and three sliders at 10, 25 and 50. Changes survive a game restart. | |
 | 17 | **Fixed amounts.** On an item showing more than 50, the menu is Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from food timer. Each one lowers the item's shown hunger by exactly that much. Relog: still lower. | 2026-12-20 |
 | 18 | **Collapse.** On an item showing 18: Dine `-18 (all of it)`, Snack `-10`, Taste. On one showing 8: Snack `-8 (all of it)`, Taste. | 2026-12-20 |
 | 19 | **Sliders.** Set Snack to 5 and apply: Snack's tooltip reads `-5` without restarting. | 2026-12-20 |
-| 20 | **Per player.** In multiplayer, one client with Fixed Portions on and one with it off each see their own menu. | 2026-12-20 |
+| 20 | **Per player.** In multiplayer, one client with Fixed Portions on and one with it off each see their own menu. With Fixed Portions off on both and different Snack limits (e.g. 5 and 10), each Snack eats its own limit. | |
 | 21 | **Drinkable food and Open and Eat.** Canned milk shows Chug / Gulp / Sip with the fixed amounts; Open and Eat on an unopened can shows them sized on the opened can. | 2026-12-20 |
-| 22 | **Off again.** Turning it off brings back the goal-based menu (Consume, Light Gorge and SnackMax behave as before). | 2026-12-20 |
+| 22 | **Off again.** Turning it off brings back the goal-based menu (Consume, Light Gorge and the Snack limit behave as before). | |
 | 23 | **Dangerous uncooked.** With Fixed Portions off, raw Beef (80 hunger) shows Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from food timer: no Consume and no Light Gorge. Set the Snack slider to 5: Snack reads `-5`. Cooked Beef shows the usual goal-based menu. | 2026-12-20 |
 
 ### Both mods together
@@ -78,7 +73,7 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 ## If something fails
 
-- **Sandbox value is the default on the client:** the client isn't seeing `SandboxVars.SnackDineGorge` from the server.
-  Check that `sandbox-options.txt` loaded on the server (its console lists sandbox options at startup).
+- **The Snack limit doesn't apply:** check that `Lua\ModOptions.ini` in the client's profile has the value under
+  `SnackDineGorge`, and that the console shows no error from `SnackDineGorgeOptions.lua`.
 - **Item snaps to a vanilla fraction, or is refilled after relog:** the server is rejecting or rounding the eat fraction.
   This would be a design problem for the mod, not a bug fix.

@@ -9,8 +9,8 @@
               (or the whole item, if it isn't enough)
       Dine  - eat until hunger reaches zero, then fill the health from food timer to the
               middle of Well Fed
-      Snack - eat toward hunger 0, at most SnackMax hunger points
-              (sandbox option, default 10; 0 means no cap)
+      Snack - eat toward hunger 0, at most the Snack limit in hunger points
+              (each player's mod option, default 10; 0 means no cap)
     Food you drink (canned milk, hot drinks, ...) gets the same amounts, labelled Chug,
     Gulp and Sip. When the largest option eats no more than the character's current
     hunger (the whole item fits within it), it is labelled Consume.
@@ -66,7 +66,8 @@ require "TimedActions/SnackDineGorgeTasteAction"
 
 SnackDineGorge = SnackDineGorge or {}
 
-local DEFAULTS = { SnackMax = 10 }
+-- The Snack limit, in hunger points, when the options API isn't there (SnackDineGorgeOptions.lua has the same default).
+local SNACK_LIMIT_DEFAULT = 10
 
 -- Health from food timer gained per unit of hunger eaten. The game's getter,
 -- BodyDamage.getHealthFromFoodTimeByHunger(), is private, so Lua can't call it; it returns this constant.
@@ -92,10 +93,10 @@ local MIN_BITE = 0.01
 -- Options that eat within this fraction of each other count as the same.
 local SAME_PORTION = 0.005
 
-local function setting(name)
-    local vars = SandboxVars and SandboxVars.SnackDineGorge
-    local v = vars and tonumber(vars[name])
-    if not v or v < 0 then v = DEFAULTS[name] end
+-- The most hunger points a Snack eats, from the player's mod options (SnackDineGorgeOptions.lua). 0 means no cap.
+local function snackLimit()
+    local v = SnackDineGorge.snackLimit and tonumber(SnackDineGorge.snackLimit())
+    if not v or v < 0 then v = SNACK_LIMIT_DEFAULT end
     return v
 end
 
@@ -145,7 +146,7 @@ function SnackDineGorge.computeBites(playerObj, food, leadTicks)
     -- shrink to a crumb just past each threshold.)
     if hunger > 0 then
         local bite = hunger + HUNGER_EPSILON
-        local cap = setting("SnackMax") -- 0 means no cap
+        local cap = snackLimit() -- 0 means no cap
         if cap > 0 then bite = math.min(bite, cap / 100) end
         bites.snack = math.max(MIN_BITE, bite)
     end

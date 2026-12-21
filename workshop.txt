@@ -29,7 +29,7 @@ description=[/list]
 description=
 description=[h2]Options[/h2]
 description=[list]
-description=[*][b]Snack limit (hunger points)[/b] (sandbox, set by the server or host, default 10): the most a Snack eats. 0 removes the limit. Not used by Fixed Portions.
+description=[*][b]Snack limit (hunger points)[/b] (Options > Mods, each player, default 10): the most a Snack eats. 0 removes the limit. Not used by Fixed Portions.
 description=[*][b]Fixed Portions[/b] (Options > Mods, each player, default off): Snack, Dine and Gorge eat fixed amounts instead of portions sized to your hunger.
 description=[*][b]Fixed Portions: Snack / Dine / Gorge (hunger points)[/b] (Options > Mods, each player, defaults 10, 25 and 50): the fixed amounts, also used for food that's dangerous to eat uncooked.
 description=[/list]
@@ -37,7 +37,7 @@ description=
 description=[h2]Compatibility[/h2]
 description=[list]
 description=[*]Build 42.
-description=[*]Safe to add to an existing save. It saves nothing on items or characters, so removing it just brings back vanilla's menu. Fixed Portions settings stay in each player's mod options file.
+description=[*]Safe to add to an existing save. It saves nothing on items or characters, so removing it just brings back vanilla's menu. Its options stay in each player's mod options file.
 description=[*]Replaces vanilla's Eat submenu, including Open and Eat's. Mods that change the same menus may conflict.
 description=[*]Companion to [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860099673]Sip, Gulp, Chug[/url], which does the same for drinking from bottles and other containers. Each works with or without the other.
 description=[/list]

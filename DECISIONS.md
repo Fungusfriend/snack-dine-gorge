@@ -208,3 +208,13 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Fixing it in Snack, Dine, Gorge by passing what's left as a fraction of the whole item, which would also
   shorten the eat to match the amount eaten (offered by Claude).
 - **By:** Fungusfriend
+
+### Snack limit: a per-player mod option instead of a sandbox option
+
+- **Date:** 2026-12-20
+- **Decision:** The Snack limit (most hunger a Snack eats, default 10, 0 for no limit) is a slider in Options > Mods,
+  set by each player, instead of the `SnackMax` sandbox option set by the server or host. The mod has no sandbox
+  options left: `sandbox-options.txt` and `Sandbox.json` are removed.
+- **Reason:** Not recorded.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend

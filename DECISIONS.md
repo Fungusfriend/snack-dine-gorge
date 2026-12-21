@@ -197,3 +197,14 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** People reading the README are probably on GitHub already, so that's where its link should point.
 - **Rejected:** The Workshop page in the README too (offered by Claude).
 - **By:** Fungusfriend
+
+### Canceling an option that finishes a partly eaten item: left as vanilla
+
+- **Date:** 2026-12-20
+- **Decision:** An option that finishes the item keeps passing `1` (the whole item) to the eat action, as vanilla's Eat
+  All does. So canceling it on a partly eaten item can still eat all of it. The README, the Workshop page's known issues
+  and `TESTING.md` case 9 record this as vanilla behavior. The fix goes in Reishi Balm (Vanilla Fixes) instead.
+- **Reason:** Not recorded.
+- **Rejected:** Fixing it in Snack, Dine, Gorge by passing what's left as a fraction of the whole item, which would also
+  shorten the eat to match the amount eaten (offered by Claude).
+- **By:** Fungusfriend

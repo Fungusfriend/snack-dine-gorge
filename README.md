@@ -1,8 +1,5 @@
 # Snack, Dine, Gorge
 
-> [!CAUTION]
-> Work in progress: this mod has not been fully tested yet. Expect bugs.
-
 Project Zomboid (Build 42) mod. Replaces the vanilla **Eat → All / 1/2 / 1/4** submenu with options that eat however much
 of the item a goal takes:
 
@@ -69,6 +66,12 @@ Each option's tooltip shows the hunger points it eats, as "Hunger: -N", the same
 marks an option that finishes the item. This is the hunger in the food eaten. Your hunger drops by that much or to 0, whichever
 comes first. The number is how far the item's own displayed hunger will drop: the game shows hunger rounded down (8.7 shows as
 8) after float rounding, and the mod reproduces both, so the two match.
+
+Canceling an option that finishes a partly eaten item can still eat all of it. This is vanilla behavior, and Eat All does
+the same: the eat action takes its amount as a fraction of the whole item, and an option that finishes the item passes 1
+(the whole item), whatever is left. A cancel eats that fraction times how far the action got, so on a can with half its
+hunger left, canceling halfway eats half the whole can, which is all of it. On a full item a cancel eats part of it as
+expected.
 
 Food you drink (canned milk, hot drinks and so on: items whose menu option is "Drink") gets the same amounts, labelled
 **Chug / Gulp / Sip** instead of Gorge / Dine / Snack.

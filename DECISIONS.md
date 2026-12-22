@@ -231,3 +231,26 @@ text, so an emoji or added word would break links to the entry.
   eating times, but it runs vanilla's constructor and every mod's wrapper of it several times per menu, and would also
   change the estimate for utensils.
 - **By:** Fungusfriend (follow the fix, the named check); Claude (the approaches)
+
+### Mod options: visible help text for the sliders, and one reset button
+
+- **Date:** 2026-12-21
+- **Decision:** The sliders' help is always-visible text below them (`addDescription`), shorter than the tooltips it
+  replaces. One "Reset to defaults" button sets all of the mod's options back to their defaults on the page; the player
+  still has to apply.
+- **Reason:** The game never shows a slider's tooltip (a vanilla bug, seen in build 27379912), so players couldn't see
+  the help.
+- **Rejected:** Patching the options screen to attach the tooltips: it changes a vanilla function, so a game update or
+  another mod could break it. A reset button for each option: each takes a row of its own on the page.
+- **By:** Fungusfriend (proposed by Claude)
+
+### No sandbox options for eating time
+
+- **Date:** 2026-12-22
+- **Decision:** The mod doesn't get sandbox options to change how long eating takes, such as the drinking speed and
+  minimum drinking time that Sip, Gulp, Chug has. They were considered for consistency between the two mods.
+- **Reason:** Vanilla already handles eating time well: it scales with the amount eaten, in steps, with a minimum of one
+  eating loop, and a fork or spoon shortens longer meals (`ISEatFoodAction:getDuration`, build 27379912).
+- **Rejected:** An eating speed and a minimum eating time, to match Sip, Gulp, Chug; a single "percent of vanilla"
+  eating time option (offered by Claude).
+- **By:** Fungusfriend

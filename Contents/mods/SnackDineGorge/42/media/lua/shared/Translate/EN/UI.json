@@ -1,11 +1,13 @@
 {
     "UI_SnackDineGorge_Options": "Snack, Dine, Gorge",
     "UI_SnackDineGorge_SnackLimit": "Snack limit (hunger points)",
-    "UI_SnackDineGorge_SnackLimit_tooltip": "The most hunger a Snack takes away. A Snack eats your hunger down to 0, but never more than this. 0 removes the limit. Fixed Portions doesn't use it.",
+    "UI_SnackDineGorge_SnackLimit_help": "The most hunger a Snack takes away. 0 removes the limit. Fixed Portions doesn't use it.",
     "UI_SnackDineGorge_FixedPortions": "Fixed Portions",
     "UI_SnackDineGorge_FixedPortions_tooltip": "Snack, Dine and Gorge eat fixed amounts of the item's hunger (set below) instead of portions sized to your hunger and the health from food timer. On food you drink they are Sip, Gulp and Chug. Taste is unchanged.",
     "UI_SnackDineGorge_FixedSnack": "Fixed Portions: Snack (hunger points)",
     "UI_SnackDineGorge_FixedDine": "Fixed Portions: Dine (hunger points)",
     "UI_SnackDineGorge_FixedGorge": "Fixed Portions: Gorge (hunger points)",
-    "UI_SnackDineGorge_FixedAmount_tooltip": "How much of the item's hunger this option eats in Fixed Portions, and on food that is dangerous to eat uncooked (raw meat, fish, eggs) even with Fixed Portions off. Keep Snack below Dine below Gorge: an option that eats no more than the one before it is not listed. When the item holds less, the option eats all of it."
+    "UI_SnackDineGorge_FixedAmount_help": "How much of the item's hunger each option eats in Fixed Portions. Food that is dangerous to eat uncooked (raw meat, fish, eggs) always uses these amounts. Keep Snack below Dine below Gorge, or the one out of order is hidden.",
+    "UI_SnackDineGorge_ResetDefaults": "Reset to defaults",
+    "UI_SnackDineGorge_ResetDefaults_tooltip": "Sets all of this mod's options above back to their defaults. Apply to save them."
 }

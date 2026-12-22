@@ -555,9 +555,9 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
 end
 
 -- Vanilla labels every unopened food Open and Eat. When what's inside is a drink, use the game's own (translated)
--- Open and Drink instead. opened: the item the opening recipe creates.
-local function labelOpenAndDrink(context, option, opened)
-    if option.name ~= getText("ContextMenu_OpenAndEat") or not isDrink(opened) then return end
+-- Open and Drink instead. openedFood: the item the opening recipe creates.
+local function labelOpenAndDrink(context, option, openedFood)
+    if option.name ~= getText("ContextMenu_OpenAndEat") or not isDrink(openedFood) then return end
     option.name = getText("ContextMenu_OpenAndDrink")
     -- The menu is sized to its longest option when options are added.
     context:setWidth(context:calcWidth())
@@ -574,8 +574,8 @@ local function labelBlockedOption(player, context)
             local recipeName = food and instanceof(food, "Food") and food:getOpeningRecipe()
             local recipe = recipeName and getScriptManager():getCraftRecipe(recipeName)
             local playerObj = getSpecificPlayer(player)
-            local opened = recipe and playerObj and SnackDineGorge.openedItem(playerObj, food, recipe)
-            if opened then labelOpenAndDrink(context, option, opened) end
+            local openedFood = recipe and playerObj and SnackDineGorge.openedItem(playerObj, food, recipe)
+            if openedFood then labelOpenAndDrink(context, option, openedFood) end
             return
         end
     end

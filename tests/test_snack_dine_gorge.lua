@@ -610,14 +610,23 @@ check("MP open and eat: vanilla's OnNewCraft with the eat percentage", #newCraft
 -- Fixed Portions --------------------------------------------------------------
 check("without PZAPI, Fixed Portions is off", S.fixedAmounts() == nil)
 
--- PZAPI.ModOptions stub: the controls keep their values.
-local controls, loaded = {}, 0
-local function control(id, value) local c = { value = value }; function c:getValue() return self.value end; controls[id] = c; return c end
+-- PZAPI.ModOptions stub: the controls keep their values. page lists what the options page shows, in order.
+local controls, loaded, page, resetButton = {}, 0, {}, nil
+local function control(id, value) local c = { value = value }; function c:getValue() return self.value end; controls[id] = c; page[#page + 1] = id; return c end
 PZAPI = { ModOptions = {
     create = function(_, id)
         local o = { id = id }
         function o:addTickBox(cid, _, default) return control(cid, default) end
-        function o:addSlider(cid, _, min, max, step, default) return control(cid, default) end
+        function o:addSlider(cid, _, min, max, step, default, tooltip)
+            local c = control(cid, default)
+            c.tooltip = tooltip
+            return c
+        end
+        function o:addDescription(text) page[#page + 1] = text end
+        function o:addButton(cid, _, tooltip, onclick)
+            page[#page + 1] = cid
+            resetButton = { tooltip = tooltip, onclick = onclick }
+        end
         return o
     end,
     load = function() loaded = loaded + 1 end,
@@ -625,6 +634,35 @@ PZAPI = { ModOptions = {
 dofile(root .. "/client/SnackDineGorgeOptions.lua")
 check("options registered", controls.SnackLimit ~= nil and controls.FixedPortions ~= nil and controls.FixedSnack ~= nil
     and controls.FixedDine ~= nil and controls.FixedGorge ~= nil)
+check("options page: help under the Snack limit and the amounts, then the reset button", table.concat(page, ",") ==
+    "SnackLimit,UI_SnackDineGorge_SnackLimit_help,FixedPortions,FixedSnack,FixedDine,FixedGorge,"
+    .. "UI_SnackDineGorge_FixedAmount_help,ResetDefaults")
+check("sliders: no tooltip, which the game never shows", controls.SnackLimit.tooltip == nil
+    and controls.FixedSnack.tooltip == nil and controls.FixedDine.tooltip == nil and controls.FixedGorge.tooltip == nil)
+
+-- Reset to defaults. The page's controls (option.element) as ISSliderPanel and ISTickBox: moving a slider without its
+-- ignore flag tells the page something changed, which turns Apply on; setSelected doesn't.
+check("reset with the page not built: no error", pcall(resetButton.onclick, nil, {}))
+local pageChanged = false
+for _, id in ipairs({ "SnackLimit", "FixedSnack", "FixedDine", "FixedGorge" }) do
+    controls[id].value = 77
+    controls[id].element = { currentValue = 77, setCurrentValue = function(self, v, ignoreOnChange)
+        self.currentValue = v
+        if not ignoreOnChange then pageChanged = true end
+    end }
+end
+controls.FixedPortions.value = true
+controls.FixedPortions.element = { selected = { true }, setSelected = function(self, i, v) self.selected[i] = v end }
+resetButton.onclick(nil, {}) -- ISButton calls onclick(target, button, ...); the mod sets no target
+check("reset: every control back to its default", controls.SnackLimit.element.currentValue == 10
+    and controls.FixedSnack.element.currentValue == 10 and controls.FixedDine.element.currentValue == 25
+    and controls.FixedGorge.element.currentValue == 50 and controls.FixedPortions.element.selected[1] == false)
+check("reset: Apply turned on", pageChanged)
+check("reset: saved values unchanged until applied", controls.SnackLimit.value == 77 and controls.FixedSnack.value == 77
+    and controls.FixedDine.value == 77 and controls.FixedGorge.value == 77 and controls.FixedPortions.value == true)
+controls.SnackLimit.value, controls.FixedPortions.value = 10, false
+controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 10, 25, 50
+
 check("Snack limit: 10 by default", S.snackLimit() == 10 and near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.10))
 controls.SnackLimit.value = 5
 check("Snack limit slider at 5: Snack eats 5 points", near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.05))

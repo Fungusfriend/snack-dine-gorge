@@ -162,6 +162,10 @@ The mod has no sandbox options: everything is set by each player.
 - **Fixed Portions**: off by default. See [Fixed Portions](#fixed-portions).
 - **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25 and 50. Also used for food
   that's dangerous uncooked, even with Fixed Portions off.
+- **Reset to defaults**: a button that sets all of the options above back to their defaults on the page. Press Apply to
+  save them.
+
+The help for the sliders is a line of text below them, because the game never shows a slider's tooltip.
 
 ## How it works
 

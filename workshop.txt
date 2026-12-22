@@ -32,6 +32,7 @@ description=[list]
 description=[*][b]Snack limit (hunger points)[/b] (Options > Mods, each player, default 10): the most a Snack eats. 0 removes the limit. Not used by Fixed Portions.
 description=[*][b]Fixed Portions[/b] (Options > Mods, each player, default off): Snack, Dine and Gorge eat fixed amounts instead of portions sized to your hunger.
 description=[*][b]Fixed Portions: Snack / Dine / Gorge (hunger points)[/b] (Options > Mods, each player, defaults 10, 25 and 50): the fixed amounts, also used for food that's dangerous to eat uncooked.
+description=[*][b]Reset to defaults[/b] (Options > Mods): a button that sets all of these back to their defaults.
 description=[/list]
 description=
 description=[h2]Compatibility[/h2]

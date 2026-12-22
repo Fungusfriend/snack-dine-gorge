@@ -24,6 +24,7 @@ local SNACK_LIMIT_DEFAULT = 10
 local FIXED_PORTIONS_DEFAULT = false
 local MAX_POINTS = 100
 
+---@type any, any, any, table
 local options, fixedPortions, snackLimitSlider, sliders = nil, nil, nil, {}
 
 -- The Reset to defaults button. It moves the page's controls, not the saved values, so the page's Apply saves the

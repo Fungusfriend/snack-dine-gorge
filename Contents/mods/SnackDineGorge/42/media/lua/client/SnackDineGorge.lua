@@ -12,15 +12,15 @@
       Snack - eat toward hunger 0, at most the Snack limit in hunger points
               (each player's mod option, default 10; 0 means no cap)
     Food you drink (canned milk, hot drinks, ...) gets the same amounts, labelled Chug,
-    Gulp and Sip. When the largest option eats no more than the character's current
+    Gulp, and Sip. When the largest option eats no more than the character's current
     hunger (the whole item fits within it), it is labelled Consume.
     At hunger 0 with the timer already past Dine's target, Dine and Snack don't apply, so
     Gorge also gets a smaller Light Gorge (middle of Stuffed); for drinks, Chug and
     Light Chug.
     Taste is always listed last: 1 displayed hunger point over a long eat (3 eating loops), for
     roleplay. Its action, SnackDineGorgeTasteAction, is in shared so a server agrees on the time.
-    Fixed Portions (per-player option, SnackDineGorgeOptions.lua) replaces Gorge, Dine and Snack with
-    fixed amounts of the item's displayed hunger (50, 25 and 10 by default).
+    Fixed Portions (per-player option, SnackDineGorgeOptions.lua) replaces Gorge, Dine, and Snack with
+    fixed amounts of the item's displayed hunger (50, 25, and 10 by default).
     Food that is dangerous uncooked (raw meat, fish, eggs, ...) always gets the Fixed Portions amounts:
     eating it resets the health from food timer, so there is no timer goal to size portions by.
 
@@ -44,7 +44,7 @@
         a fraction of what is left: f = clamp(baseHunger * p / hungChange, 0, 1). If less
         than 1 hunger point would be left over, it eats everything.
       * Hunger drops by |getHungerChange()| * f. getHungerChange() is hungChange adjusted
-        for cooked (x1.3), stale, rotten and burnt food.
+        for cooked (x1.3), stale, rotten, and burnt food.
       * After the hunger drop, IF hunger is at its minimum (0), the health from food timer goes up by
         |getHungerChange()| * f * 13000, twice that for cooked food. The whole bite counts,
         including the part that brought hunger down to 0. The timer is capped at 11000.
@@ -300,7 +300,7 @@ end
 -- character has, so nothing is eaten past hunger 0. Smaller options stay listed.
 -- When Dine isn't listed (hidden because it would eat the same as the largest option),
 -- the largest option takes the label that matches where it leaves you: Consume (not past
--- hunger 0), Dine (past hunger 0, within Well Fed) or Gorge (Stuffed or beyond). With
+-- hunger 0), Dine (past hunger 0, within Well Fed), or Gorge (Stuffed or beyond). With
 -- Dine listed it stays Gorge, so the menu never shows two Dines.
 -- The split menu (see computeBites) uses light and keeps its labels: no relabeling.
 local LABELS = {

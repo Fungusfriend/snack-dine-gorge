@@ -9,7 +9,7 @@
     Fixed Portions doesn't use it.
 
     Fixed Portions swaps the goal-based portions for fixed amounts of the item's hunger:
-    Snack, Dine and Gorge eat 10, 25 and 50 points by default. Taste is unchanged.
+    Snack, Dine, and Gorge eat 10, 25, and 50 points by default. Taste is unchanged.
     Food that is dangerous uncooked always gets these amounts, even with Fixed Portions off.
 
     Reset to defaults puts every option above back to its default on the page; like any other

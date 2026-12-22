@@ -1,7 +1,7 @@
 -- Copyright (C) 2026 Fungusfriend
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
--- Checks mod.info, workshop.txt and preview.png against pz-tools' docs/WORKSHOP-PAGE.md: the fields the house rules
+-- Checks mod.info, workshop.txt, and preview.png against pz-tools' docs/WORKSHOP-PAGE.md: the fields the house rules
 -- ask for, that every poster= and icon= file exists where the game looks for it, image sizes, and that mod.info's
 -- name and description match the Workshop title and intro. Run tests/run-tests.ps1. Whether the images look right
 -- in the game's Mods screen is for TESTING.md.

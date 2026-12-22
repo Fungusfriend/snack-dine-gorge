@@ -44,7 +44,7 @@ you. This applies whether or not Snack is listed below it:
 - Past hunger 0, with the health from food timer still within Well Fed (3200 or less): **Dine**.
 - Into Stuffed or beyond: **Gorge**.
 
-For food you drink, the same rule picks Consume, Gulp or Chug.
+For food you drink, the same rule picks Consume, Gulp, or Chug.
 
 When Dine is listed, the largest option stays Gorge even if it would only reach Well Fed, so the menu never shows two Dines.
 
@@ -79,7 +79,7 @@ checks for it: the health from food timer counts down while you eat, so the mod 
 shorter time when Reishi Balm's fix is on. Portions are the same either way. Only the largest option's label (Dine or
 Gorge) can differ, when what's left of the item is barely more than your hunger.
 
-Food you drink (canned milk, hot drinks and so on: items whose menu option is "Drink") gets the same amounts, labelled
+Food you drink (canned milk, hot drinks, and so on: items whose menu option is "Drink") gets the same amounts, labelled
 **Chug / Gulp / Sip** instead of Gorge / Dine / Snack.
 
 ### Open and Eat
@@ -107,16 +107,16 @@ displayed hunger instead of portions sized to your hunger and health from food t
 The three amounts are sliders on the same page (1 to 100). Like Taste, each lands the item halfway between two shown values,
 so its shown hunger drops by exactly that many points. An option that would eat no more than a smaller one is hidden, so when
 the item holds less, only the smallest option that finishes it is listed, marked "(all of it)". For example, an item showing 18
-lists Dine (-18, all of it), Snack (-10) and Taste. Keep Snack below Dine below Gorge, or the one out of order is hidden. Fixed Portions ignores the Snack limit, and has no Consume or Light Gorge labels. Food you
-drink still says Chug, Gulp and Sip.
+lists Dine (-18, all of it), Snack (-10), and Taste. Keep Snack below Dine below Gorge, or the one out of order is hidden. Fixed Portions ignores the Snack limit, and has no Consume or Light Gorge labels. Food you
+drink still says Chug, Gulp, and Sip.
 
 Fixed Portions is a per-player setting: it is saved on each player's machine (`ModOptions.ini`), so in multiplayer each player
 chooses for themselves, and the server needs no change.
 
 ### Food that's dangerous uncooked
 
-Raw meat, fish, eggs and other food that's dangerous to eat uncooked always get fixed portions, even with Fixed Portions off:
-Gorge, Dine and Snack eat the amounts set on the Fixed Portions sliders (50, 25 and 10 by default) and work as they do in Fixed
+Raw meat, fish, eggs, and other food that's dangerous to eat uncooked always get fixed portions, even with Fixed Portions off:
+Gorge, Dine, and Snack eat the amounts set on the Fixed Portions sliders (50, 25, and 10 by default) and work as they do in Fixed
 Portions. Eating such food uncooked resets the health from food timer to 0, so there is no timer goal to size Dine or Gorge by.
 Once it's cooked, it gets the usual portions.
 
@@ -127,13 +127,13 @@ menus and share no code. You can run either one alone, or both together.
 
 ## How the game decides (Build 42)
 
-Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
+Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood`, and `Moodle.Update`:
 
 - **Hunger:** hunger points in the UI are hunger × 100. Snack eats `min(hunger, Snack limit / 100)`, plus a hair so it reaches 0
   when within the cap. It doesn't follow hunger moodle levels, which would shrink Snack to a crumb just past each threshold.
 - **Food eaten moodles** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that
   drains at a steady rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain
-  health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200 and Full to Bursting > 4800. Only Stuffed and Full to
+  health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200, and Full to Bursting > 4800. Only Stuffed and Full to
   Bursting are drawn on screen. Vanilla won't let you start eating while Stuffed.
 - The health from food timer only fills when a bite leaves hunger at **0**. That bite adds `hunger eaten × 13000` to the timer
   (×2 for cooked food), counting the part that brought hunger down to 0, up to a cap of 11000. The timer goes down 1 per tick (48
@@ -148,7 +148,7 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood` and `Moodle.Update`:
   - All of them allow for the timer counting down while you eat, so they eat a few points more than these figures.
   - Uncooked food that is dangerous raw resets the timer, so these goals don't apply: it gets fixed portions instead (see
     [Food that's dangerous uncooked](#food-thats-dangerous-uncooked)).
-- Eaten hunger is the item's effective hunger: cooked food gives ×1.3, and stale, rotten or burnt food gives less. The fraction is
+- Eaten hunger is the item's effective hunger: cooked food gives ×1.3, and stale, rotten, or burnt food gives less. The fraction is
   converted to the "fraction of the whole item" argument that `ISEatFoodAction` expects. If less than 1 hunger would be left, the
   game eats the rest anyway.
 
@@ -160,7 +160,7 @@ The mod has no sandbox options: everything is set by each player.
   down to 0 (then usually matching Dine's first step; Dine is still listed because it also fills the timer). Not used in
   Fixed Portions.
 - **Fixed Portions**: off by default. See [Fixed Portions](#fixed-portions).
-- **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25 and 50. Also used for food
+- **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25, and 50. Also used for food
   that's dangerous uncooked, even with Fixed Portions off.
 - **Reset to defaults**: a button that sets all of the options above back to their defaults on the page. Press Apply to
   save them.
@@ -171,7 +171,7 @@ The help for the sliders is a line of text below them, because the game never sh
 
 `media/lua/client/SnackDineGorge.lua` listens to `OnFillInventoryObjectContextMenu`. Vanilla fires it at the end of
 `ISInventoryPaneContextMenu.createMenu`, after it has built the Eat submenu inline. The mod finds the submenu whose options call
-`ISInventoryPaneContextMenu.onEatItems`. Vanilla still decides whether eating is allowed (Stuffed, opening recipe unavailable and
+`ISInventoryPaneContextMenu.onEatItems`. Vanilla still decides whether eating is allowed (Stuffed, opening recipe unavailable, and
 so on). The mod clears that submenu and adds Gorge/Dine/Snack, reusing vanilla's `onEatItems` arguments, so opening recipes ("Open
 and Eat") still go through vanilla's checks. For Open and Eat, portions are measured on a fresh copy of the opened item (the
 recipe's output for this input), and in single player the option temporarily wraps `ISInventoryPaneContextMenu.OnNewCraft`
@@ -200,12 +200,12 @@ The Workshop item changes only when a version is released. Each release is tagge
 ## Testing
 
 See [TESTING.md](TESTING.md) for the multiplayer test cases and results. Offline tests: `.\tests\run-tests.ps1` (needs
-LuaJIT): the portion math with the game stubbed, the translations, and `mod.info`, `workshop.txt` and the images against
+LuaJIT): the portion math with the game stubbed, the translations, and `mod.info`, `workshop.txt`, and the images against
 pz-tools' Workshop page guide.
 
 ## Contributing
 
-Bug reports, fixes and translations are welcome: see the shared
+Bug reports, fixes, and translations are welcome: see the shared
 [contributing guide](https://github.com/Fungusfriend/.github/blob/main/CONTRIBUTING.md).
 
 ## License

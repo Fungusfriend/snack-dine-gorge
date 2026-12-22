@@ -7,7 +7,7 @@
 -- does with what the game returns, not that the game returns it: TESTING.md still covers that.
 --
 -- Eating time in these stubs: 232 ticks per eating loop for food (171 for drinks); 1 loop under 30 hunger points
--- eaten, 2 under 80, else 3. The mod's estimate adds 50% and 48 ticks: 396, 744 or 1092 ticks for 1, 2 or 3 loops.
+-- eaten, 2 under 80, else 3. The mod's estimate adds 50% and 48 ticks: 396, 744, or 1092 ticks for 1, 2, or 3 loops.
 local root = arg[1]
 local repo = (arg[0]:gsub("\\", "/"):match("^(.*)/tests/[^/]+$")) or "."
 package.path = root .. "/client/?.lua;" .. root .. "/shared/?.lua;" .. package.path

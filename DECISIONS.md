@@ -85,15 +85,15 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** When you're just below Stuffed, the only available option is Gorge, which targets the middle of
   Full to Bursting and thus would eat a large quantity of food. It didn't make sense for the only option to be a huge
   amount of food when the player isn't hungry, so I added Light Gorge to fill the gap.
-- **Rejected:** The names Half Gorge, Stuffed Gorge and Small Gorge.
+- **Rejected:** The names Half Gorge, Stuffed Gorge, and Small Gorge.
 - **By:** Fungusfriend
 
 ### Labels
 
 - **Date:** Not recorded (2026-12-05 to 2026-12-08)
-- **Decision:** Drinkable food uses Chug, Gulp and Sip, and Light Chug. When the item fits within the player's hunger,
+- **Decision:** Drinkable food uses Chug, Gulp, and Sip, and Light Chug. When the item fits within the player's hunger,
   the largest option reads Consume. When there's only one option, it takes the label that best matches the result:
-  Consume, Dine or Gorge.
+  Consume, Dine, or Gorge.
 - **Reason:** Sensible labels that will make sense to players.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend
@@ -127,7 +127,7 @@ text, so an emoji or added word would break links to the entry.
 ### Fixed Portions
 
 - **Date:** 2026-12-07
-- **Decision:** A per-player mod option for fixed eat amounts, defaulting to 10, 25 and 50. Labels stay Snack, Dine and
+- **Decision:** A per-player mod option for fixed eat amounts, defaulting to 10, 25, and 50. Labels stay Snack, Dine, and
   Gorge. Duplicates collapse, and Taste stays.
 - **Reason:** May be easier to understand for some players. Closer in design to Sip, Gulp, Chug, which always uses
   fixed amounts.
@@ -147,11 +147,11 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-13
 - **Decision:** Food that is dangerous uncooked (and not cooked) always gets fixed portions, using the player's Fixed
-  Portions slider amounts (10, 25 and 50 by default), even with Fixed Portions off. No tooltip note explains why.
+  Portions slider amounts (10, 25, and 50 by default), even with Fixed Portions off. No tooltip note explains why.
 - **Reason:** Dangerous uncooked items reset the health from food timer to 0, so the usual goal the options use isn't
   applicable. No tooltip is needed because uncooked dangerous food is already clearly marked in its tooltip, and eating
   it for the purposes of health gain is backwards anyway.
-- **Rejected:** New sandbox options for these amounts; always using 10, 25 and 50; a tooltip note line.
+- **Rejected:** New sandbox options for these amounts; always using 10, 25, and 50; a tooltip note line.
 - **By:** Fungusfriend
 
 ### Playwrite NZ Basic for the preview image and poster
@@ -202,7 +202,7 @@ text, so an emoji or added word would break links to the entry.
 
 - **Date:** 2026-12-20
 - **Decision:** An option that finishes the item keeps passing `1` (the whole item) to the eat action, as vanilla's Eat
-  All does. So canceling it on a partly eaten item can still eat all of it. The README, the Workshop page's known issues
+  All does. So canceling it on a partly eaten item can still eat all of it. The README, the Workshop page's known issues,
   and `TESTING.md` case 9 record this as vanilla behavior. The fix goes in Reishi Balm (Vanilla Fixes) instead.
 - **Reason:** Not recorded.
 - **Rejected:** Fixing it in Snack, Dine, Gorge by passing what's left as a fraction of the whole item, which would also

@@ -1,9 +1,9 @@
 {
     "UI_SnackDineGorge_Options": "Snack, Dine, Gorge",
     "UI_SnackDineGorge_SnackLimit": "Snack limit (hunger points)",
-    "UI_SnackDineGorge_SnackLimit_help": "The most hunger a Snack takes away. 0 removes the limit, so you always eat to your hunger. Overridden by Fixed Portions if enabled.",
+    "UI_SnackDineGorge_SnackLimit_help": "The most hunger a Snack takes away. 0 removes the limit, so a Snack always eats to your hunger. Overridden by Fixed Portions if enabled.",
     "UI_SnackDineGorge_FixedPortions": "Fixed Portions",
-    "UI_SnackDineGorge_FixedPortions_tooltip": "Snack, Dine and Gorge eat fixed amounts of the item's hunger (set below) instead of portions sized to your hunger and the health from food timer. Overrides Snack limit. Taste is unchanged.",
+    "UI_SnackDineGorge_FixedPortions_tooltip": "Snack, Dine, and Gorge eat fixed amounts of the item's hunger (set below) instead of portions sized to your hunger and the health from food timer. Overrides Snack limit. Taste is unchanged.",
     "UI_SnackDineGorge_FixedSnack": "Fixed Portions: Snack (hunger points)",
     "UI_SnackDineGorge_FixedDine": "Fixed Portions: Dine (hunger points)",
     "UI_SnackDineGorge_FixedGorge": "Fixed Portions: Gorge (hunger points)",

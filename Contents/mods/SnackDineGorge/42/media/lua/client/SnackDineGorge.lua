@@ -554,7 +554,35 @@ function SnackDineGorge.buildSubMenu(subMenu, items, food, player, playerObj, op
     end
 end
 
--- Find the submenu vanilla built for eating: its options call onEatItems.
+-- Vanilla labels every unopened food Open and Eat. When what's inside is a drink, use the game's own (translated)
+-- Open and Drink instead. opened: the item the opening recipe creates.
+local function labelOpenAndDrink(context, option, opened)
+    if option.name ~= getText("ContextMenu_OpenAndEat") or not isDrink(opened) then return end
+    option.name = getText("ContextMenu_OpenAndDrink")
+    -- The menu is sized to its longest option when options are added.
+    context:setWidth(context:calcWidth())
+end
+
+-- When the character is too full to eat, vanilla grays out Open and Eat and builds no submenu, so there are no
+-- portions to replace, only the label.
+local function labelBlockedOption(player, context)
+    for i = 1, context.numOptions do
+        local option = context.options[i]
+        if option and not option.subOption and option.name == getText("ContextMenu_OpenAndEat") then
+            local actual = option.target and ISInventoryPane.getActualItems(option.target)
+            local food = actual and actual[1]
+            local recipeName = food and instanceof(food, "Food") and food:getOpeningRecipe()
+            local recipe = recipeName and getScriptManager():getCraftRecipe(recipeName)
+            local playerObj = getSpecificPlayer(player)
+            local opened = recipe and playerObj and SnackDineGorge.openedItem(playerObj, food, recipe)
+            if opened then labelOpenAndDrink(context, option, opened) end
+            return
+        end
+    end
+end
+
+-- Find the submenu vanilla built for eating: its options call onEatItems. Also returns its first option and the
+-- option that opens it.
 local function findEatSubMenu(context)
     local onEat = ISInventoryPaneContextMenu.onEatItems
     for i = 1, context.numOptions do
@@ -563,15 +591,15 @@ local function findEatSubMenu(context)
             local subMenu = context:getSubMenu(option.subOption)
             local first = subMenu and subMenu.options and subMenu.options[1]
             if first and first.onSelect == onEat then
-                return subMenu, first
+                return subMenu, first, option
             end
         end
     end
 end
 
 function SnackDineGorge.onFillInventoryObjectContextMenu(player, context, items)
-    local subMenu, allOption = findEatSubMenu(context)
-    if not subMenu then return end
+    local subMenu, allOption, eatOption = findEatSubMenu(context)
+    if not subMenu then return labelBlockedOption(player, context) end
 
     -- onEatItems eats the first actual item, so that's the one to measure.
     local actual = ISInventoryPane.getActualItems(allOption.target)
@@ -587,6 +615,7 @@ function SnackDineGorge.onFillInventoryObjectContextMenu(player, context, items)
     if openingRecipe then
         food = SnackDineGorge.openedItem(playerObj, food, openingRecipe)
         if not food then return end
+        labelOpenAndDrink(context, eatOption, food)
         leadTicks = openingTicks(playerObj, openingRecipe)
     end
 

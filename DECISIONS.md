@@ -254,3 +254,13 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** An eating speed and a minimum eating time, to match Sip, Gulp, Chug; a single "percent of vanilla"
   eating time option (offered by Claude).
 - **By:** Fungusfriend
+
+### Open and Drink for drinks
+
+- **Date:** 2026-12-22
+- **Decision:** When the opened item is a drink (canned milk, canned fruit beverage), the option on the unopened can reads
+  Open and Drink instead of vanilla's Open and Eat, also when it's grayed out because you're too full. It uses the game's
+  own text, `ContextMenu_OpenAndDrink`.
+- **Reason:** Not recorded. The game's text is already translated.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the label); Claude (the game's text, the grayed-out option)

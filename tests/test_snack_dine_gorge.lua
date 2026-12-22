@@ -58,6 +58,12 @@ end
 function Menu:addSubMenu(option, menu) option.subOption = menu.subOptionNums end
 function Menu:getSubMenu(num) return subMenus[num] end
 function Menu:clear() self.options = {}; self.numOptions = 1 end
+function Menu:calcWidth()
+    local width = 0
+    for i = 1, self.numOptions - 1 do width = math.max(width, #self.options[i].name) end
+    return width
+end
+function Menu:setWidth(w) self.width = w end
 
 ISBaseTimedAction = { Type = "ISBaseTimedAction" }
 ISBaseTimedAction.__index = ISBaseTimedAction
@@ -564,6 +570,46 @@ function slow:getTime() error("no time") end
 menu = eatMenu(player(0, 2000), can, slow)
 check("open and eat: opening time unknown counts as 0",
     near(menu.options[2].param1, (2400 - (2000 - 396)) / 13000 / 0.5))
+
+-- Open and Drink: the label when the opened item is a drink.
+scripts["Base.OpenedMilk"] = function() return food(0.3, { drink = true }) end
+local milkRecipe = recipe("Base.OpenedMilk", 50)
+getScriptManager = function()
+    return { getCraftRecipe = function(_, name) return name == "OpenMilk" and milkRecipe or name == "OpenChili" and openRecipe or nil end }
+end
+-- The context menu vanilla builds for an unopened can; blocked: too full to eat, so grayed out with no submenu.
+local function openMenu(recipeName, label, blocked)
+    local unopened = food(0)
+    function unopened:getOpeningRecipe() return recipeName end
+    currentPlayer = player(0.3, 0)
+    local context = newMenu()
+    local option = context:addOption(label, { unopened }, nil)
+    context:setWidth(context:calcWidth())
+    if blocked then
+        option.notAvailable = true
+    else
+        local submenu = newMenu()
+        context:addSubMenu(option, submenu)
+        submenu:addOption("Vanilla All", { unopened }, ISInventoryPaneContextMenu.onEatItems, 1, 0,
+            getScriptManager():getCraftRecipe(recipeName), 100)
+    end
+    onFill(0, context, { unopened })
+    return option.name, context, option
+end
+local EAT, DRINK = "ContextMenu_OpenAndEat", "ContextMenu_OpenAndDrink"
+local label, context2, option2 = openMenu("OpenMilk", EAT, false)
+check("open and drink: a drink inside is Open and Drink", label == DRINK)
+check("open and drink: the menu is wide enough for it", context2.width == #DRINK)
+check("open and drink: the submenu has the drink labels",
+    context2:getSubMenu(option2.subOption).options[1].name:find("Chug") ~= nil
+    or context2:getSubMenu(option2.subOption).options[1].name:find("Consume") ~= nil)
+check("open and drink: food inside stays Open and Eat", (openMenu("OpenChili", EAT, false)) == EAT)
+check("open and drink: a label another mod changed is left alone", (openMenu("OpenMilk", "Other label", false)) == "Other label")
+label, context2, option2 = openMenu("OpenMilk", EAT, true)
+check("open and drink: also when too full to eat", label == DRINK and context2.width == #DRINK)
+check("open and drink: too full to eat, still grayed out", option2.notAvailable == true and option2.subOption == nil)
+check("open and drink: too full to eat, food stays Open and Eat", (openMenu("OpenChili", EAT, true)) == EAT)
+check("open and drink: too full to eat, unknown recipe: no error", (openMenu("OpenNothing", EAT, true)) == EAT)
 
 -- Single player: the recipe only opens the can, then the mod eats `percentage` of the created item.
 local created = food(0.5)

@@ -239,16 +239,19 @@ check("hungry: no split menu", b.split == nil)
 check("hungry: hunger reported", b.hunger == 0.3)
 
 -- The Snack limit comes from SnackDineGorge.snackLimit (the options file, loaded further down); stand-ins here.
-S.snackLimit = function() return 0 end
+---@type any
+local standInLimit = 0
+---@diagnostic disable-next-line: duplicate-set-field
+S.snackLimit = function() return standInLimit end
 b = S.computeBites(player(0.3, 0), food(0.5))
 check("Snack limit 0: no cap, Snack eats to hunger 0", near(b.snack, 0.302))
-S.snackLimit = function() return 5 end
+standInLimit = 5
 b = S.computeBites(player(0.3, 0), food(0.5))
 check("Snack limit 5: 5 points", near(b.snack, 0.05))
-S.snackLimit = function() return -3 end
+standInLimit = -3
 b = S.computeBites(player(0.3, 0), food(0.5))
 check("negative Snack limit falls back to 10", near(b.snack, 0.10))
-S.snackLimit = function() return "x" end
+standInLimit = "x"
 b = S.computeBites(player(0.3, 0), food(0.5))
 check("non-number Snack limit falls back to 10", near(b.snack, 0.10))
 S.snackLimit = nil
@@ -611,7 +614,7 @@ check("MP open and eat: vanilla's OnNewCraft with the eat percentage", #newCraft
 check("without PZAPI, Fixed Portions is off", S.fixedAmounts() == nil)
 
 -- PZAPI.ModOptions stub: the controls keep their values. page lists what the options page shows, in order.
-local controls, loaded, page, resetButton = {}, 0, {}, nil
+local controls, loaded, page, resetButton = {}, 0, {}, {}
 local function control(id, value) local c = { value = value }; function c:getValue() return self.value end; controls[id] = c; page[#page + 1] = id; return c end
 PZAPI = { ModOptions = {
     create = function(_, id)
@@ -685,10 +688,10 @@ controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value =
 handlers.OnGameStart()
 check("saved options reloaded at game start", loaded == 1)
 controls.FixedPortions.value = true
-local amounts = S.fixedAmounts()
+local amounts = S.fixedAmounts() or {}
 check("defaults 10, 25, 50", amounts.snack == 10 and amounts.dine == 25 and amounts.gorge == 50)
 controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 0, 12.6, "x"
-amounts = S.fixedAmounts()
+amounts = S.fixedAmounts() or {}
 check("bad slider values: default; fractions rounded", amounts.snack == 10 and amounts.dine == 13 and amounts.gorge == 50)
 controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 10, 25, 50
 

@@ -87,6 +87,9 @@ Food you drink (canned milk, hot drinks, and so on: items whose menu option is "
 Unopened cans get the same options under **Open and Eat**, sized on the opened can the recipe creates. They allow for the
 time spent opening it, since the health from food timer keeps counting down meanwhile.
 
+When what's inside is a drink (canned milk, canned fruit beverage), the option is called **Open and Drink** instead. Vanilla
+calls it Open and Eat for every can.
+
 This also fixes a vanilla bug in single player: Open and Eat → 1/2 or 1/4 plays the opening and eating animations but eats
 nothing. The recipe's `RecipeCodeOnCreate.openAndEat` divides the eat percentage by 100 as a whole number, so anything under
 100% becomes 0. In single player the mod runs the opening recipe without a percentage and queues the eat on the created can
@@ -176,6 +179,7 @@ so on). The mod clears that submenu and adds Gorge/Dine/Snack, reusing vanilla's
 and Eat") still go through vanilla's checks. For Open and Eat, portions are measured on a fresh copy of the opened item (the
 recipe's output for this input), and in single player the option temporarily wraps `ISInventoryPaneContextMenu.OnNewCraft`
 so the opening action is queued without an eat percentage, then adds the eat on the created item right after it.
+The Open and Drink label is vanilla's own text (`ContextMenu_OpenAndDrink`, used for bottles), so it's translated.
 
 Taste's action, `SnackDineGorgeTasteAction` in `media/lua/shared/TimedActions/`, derives from `ISEatFoodAction` and only
 changes `getDuration`. It is shared because a multiplayer server rebuilds a timed action from its type and constructor

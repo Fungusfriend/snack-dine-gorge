@@ -3,6 +3,7 @@
     "diagnostics.globals": [
         "CharacterStat",
         "Events",
+        "getScriptManager",
         "getSpecificPlayer",
         "getText",
         "HandcraftLogic",

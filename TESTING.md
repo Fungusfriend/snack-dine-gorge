@@ -29,7 +29,7 @@ Volume: test sounds with Sound Volume above 50%.
 |---|---|---|
 | 1 | **No errors.** Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `ERROR`, and `tried to call nil`. | 2026-12-21 |
 | 2 | **No sandbox page.** The Sandbox Options page, viewed from the client in admin, has no Snack, Dine, Gorge page, and the server console shows no error about one. | 2026-12-21 |
-| 3 | **Snack limit.** Turn Fixed Portions off first: it ignores the Snack limit. With the Snack limit at 5, Snack's tooltip reads `Hunger: -5`, not `-10`, and Snack eats 5. Set it to 0 and apply, without restarting: at high hunger, Snack eats your hunger down to 0. | 2026-12-21 |
+| 3 | **Snack limit.** Turn Fixed Portions off first: it ignores the Snack limit. With the Snack limit at 5, Snack's tooltip reads `Hunger: -5`, not `-10`, and Snack eats 5. Set it to 0 and apply, without restarting: at high hunger, Snack eats your hunger down to 0. | |
 | 4 | **Odd fraction accepted.** Eat Dine and note its tooltip value N. Hunger drops by about N, and the item loses about N. Relog: the item still shows the reduced amount, not snapped to ¼ / ½ / all and not refilled. | 2026-12-20 |
 | 5 | **Timer.** After Dine the Eaten Food Timer is about 2400 (±300) and no moodle shows. After Gorge it is about 7900 and Full to Bursting shows. Relog: the moodle and timer are still there. | 2026-12-20 |
 | 6 | **Split menu.** At hunger 0 with the timer at 2400 or more, the menu shows Gorge and Light Gorge only. | 2026-12-20 |

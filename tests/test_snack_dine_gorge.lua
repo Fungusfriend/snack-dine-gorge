@@ -238,7 +238,7 @@ local function tip(option) return option.toolTip and option.toolTip.description 
 -- Targets with S = 1600: Dine 2400, Well Fed top 3200, Light Gorge 4000, Gorge (4800 + 11000) / 2 = 7900.
 -- Uncooked food adds 13000 timer per hunger unit eaten.
 local b = S.computeBites(player(0.3, 0), food(0.5))
-check("hungry: Snack capped at the default Snack limit, 10 points", near(b.snack, 0.10))
+check("hungry: Snack capped at the default Snack limit, 10 shown points (50 -> 40.5)", near(b.snack, 0.095))
 check("hungry: Dine eats to hunger 0 (+epsilon)", near(b.dine, 0.302))
 check("hungry: Gorge fills the timer to 7900", near(b.gorge, 7900 / 13000))
 check("hungry: no split menu", b.split == nil)
@@ -253,13 +253,13 @@ b = S.computeBites(player(0.3, 0), food(0.5))
 check("Snack limit 0: no cap, Snack eats to hunger 0", near(b.snack, 0.302))
 standInLimit = 5
 b = S.computeBites(player(0.3, 0), food(0.5))
-check("Snack limit 5: 5 points", near(b.snack, 0.05))
+check("Snack limit 5: 5 shown points (50 -> 45.5)", near(b.snack, 0.045))
 standInLimit = -3
 b = S.computeBites(player(0.3, 0), food(0.5))
-check("negative Snack limit falls back to 10", near(b.snack, 0.10))
+check("negative Snack limit falls back to 10", near(b.snack, 0.095))
 standInLimit = "x"
 b = S.computeBites(player(0.3, 0), food(0.5))
-check("non-number Snack limit falls back to 10", near(b.snack, 0.10))
+check("non-number Snack limit falls back to 10", near(b.snack, 0.095))
 S.snackLimit = nil
 b = S.computeBites(player(0.001, 0), food(0.5))
 check("nearly full: Snack is at least the smallest bite (1 point)", near(b.snack, 0.01))
@@ -318,7 +318,7 @@ local menu = eatMenu(player(0.3, 0), item)
 check("hungry: Gorge, Dine, Snack, Taste", names(menu) == "Gorge,Dine,Snack,Taste")
 check("hungry: Gorge eats it all (its bite is bigger than the item)", menu.options[1].param1 == 1)
 check("hungry: Dine 0.302 of 0.5", near(menu.options[2].param1, 0.302 / 0.5))
-check("hungry: Snack 0.1 of 0.5", near(menu.options[3].param1, 0.2))
+check("hungry: Snack 0.095 of 0.5", near(menu.options[3].param1, 0.19))
 check("hungry: Taste 1 point (0.5 of 50 -> 49.5)", near(menu.options[4].param1, 0.01))
 check("hungry: Gorge tooltip", tip(menu.options[1]) == "Tooltip_SnackDineGorge_HungerAll|50")
 check("hungry: Dine tooltip rounds as the game shows it (50 -> 19.8 shows 31)",
@@ -388,7 +388,7 @@ check("Dine and Snack both finishing the item: one option, relabelled Dine", nam
 
 -- The percentage is a fraction of the whole item: half of a 50-point item is left (raw 0.25 of base 0.5).
 menu = eatMenu(player(0.1, 0), food(0.25, { raw = 0.25, base = 0.5 }))
-check("partly eaten item: Snack's percentage is of the whole item", near(menu.options[3].param1, 0.1 / 0.25 * 0.25 / 0.5))
+check("partly eaten item: Snack's percentage is of the whole item", near(menu.options[3].param1, 0.095 / 0.5))
 
 -- Reishi Balm's partly eaten fix: an eat that finishes a partly eaten item is timed on what's left, not on the whole
 -- item. The estimate follows it when it's loaded and on. The item here has 20.5 of its 100 points left: finishing it is
@@ -571,6 +571,40 @@ menu = eatMenu(player(0, 2000), can, slow)
 check("open and eat: opening time unknown counts as 0",
     near(menu.options[2].param1, (2400 - (2000 - 396)) / 13000 / 0.5))
 
+-- Snack limit against the shown hunger. An opened Canned Chili holds 16 points: exactly 10 off leaves 5.9999998 in
+-- float, shown as 5, so Snack read -11.
+local function asFloat(x) return tonumber(require("ffi").new("float[1]", x)[0]) end
+local function shownHunger(h) return math.floor(asFloat(h * 100)) end
+local function snackOption(m)
+    for i = 1, m.numOptions - 1 do
+        if short(m.options[i].name) == "Snack" then return m.options[i] end
+    end
+end
+local wrongDrop, overLimit = {}, {}
+S.snackLimit = function() return standInLimit end
+for limit = 1, 20 do
+    standInLimit = limit
+    for tenths = (limit + 2) * 10, 1000 do
+        local left = asFloat(tenths / 1000)
+        local option = snackOption(eatMenu(player(0.9, 0), food(left)))
+        local eaten = option and option.param1 * left or 0
+        local drop = shownHunger(left) - shownHunger(asFloat(left - eaten))
+        if drop ~= limit or not option or tip(option) ~= "Tooltip_SnackDineGorge_Hunger|" .. limit then
+            wrongDrop[#wrongDrop + 1] = limit .. " of " .. tenths / 10
+        end
+        if eaten > limit / 100 + 0.000011 then overLimit[#overLimit + 1] = limit .. " of " .. tenths / 10 end
+    end
+end
+check("Snack limits 1-20, items to 100 points: tooltip and shown drop are the limit " .. (wrongDrop[1] or ""),
+    #wrongDrop == 0)
+check("Snack never eats more than the limit (plus 0.001 points) " .. (overLimit[1] or ""), #overLimit == 0)
+standInLimit = 10
+scripts["Base.OpenedSmallChili"] = function() return food(asFloat(0.16)) end
+local chiliSnack = snackOption(eatMenu(player(0.9, 0), can, recipe("Base.OpenedSmallChili", 50)))
+check("open and eat, 16-point chili: multiplayer's whole percentage still takes 10 shown points",
+    chiliSnack ~= nil and 16 - shownHunger(asFloat(0.16 * (1 - chiliSnack.param4 / 100))) == 10)
+S.snackLimit = nil
+
 -- Open and Drink: the label when the opened item is a drink.
 scripts["Base.OpenedMilk"] = function() return food(0.3, { drink = true }) end
 local milkRecipe = recipe("Base.OpenedMilk", 50)
@@ -712,9 +746,9 @@ check("reset: saved values unchanged until applied", controls.SnackLimit.value =
 controls.SnackLimit.value, controls.FixedPortions.value = 10, false
 controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 10, 25, 50
 
-check("Snack limit: 10 by default", S.snackLimit() == 10 and near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.10))
+check("Snack limit: 10 by default", S.snackLimit() == 10 and near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.095))
 controls.SnackLimit.value = 5
-check("Snack limit slider at 5: Snack eats 5 points", near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.05))
+check("Snack limit slider at 5: Snack eats 5 points", near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.045))
 controls.SnackLimit.value = 0
 check("Snack limit slider at 0: no cap", near(S.computeBites(player(0.3, 0), food(0.5)).snack, 0.302))
 controls.SnackLimit.value = 7.6

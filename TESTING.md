@@ -4,7 +4,7 @@ The mod was written and tested in single player. The multiplayer cases below cov
 - whether each player's own options apply (the mod has no sandbox options),
 - whether the server accepts non-vanilla eat fractions.
 
-Tested together with Sip, Gulp, Chug: one server run covers both mods (see "Both mods together").
+Tested together with Sip, Gulp, Chug: one server run covers both mods (see [Both mods together](#both-mods-together)).
 
 ## Multiplayer setup
 
@@ -14,79 +14,399 @@ Follow `pz-tools\docs\MP-TEST-SETUP.md` (server choice, dedicated server, logs, 
 - Server `servertest.ini`: `Mods=SnackDineGorge` (or `Mods=SnackDineGorge;SipGulpChug`).
 - Snack limit: set it to 5 on the client (Options > Mods > Snack, Dine, Gorge), so it differs from the default.
 
-## Cases
+## In-game cases
 
-Set Hunger to about 20 in the debugger and spawn a large uncooked item (canned food holds about 50 hunger once opened).
+Set Hunger to about 20 in the debugger and spawn a large uncooked item, such as a Can of Oats (`Base.OatsRaw`, 50 hunger).
+Opened canned food is smaller: 10 to 30 hunger.
 
-The debugger's Eaten Food Timer control doesn't stick in multiplayer: a changed value goes back. To get a high timer (e.g. for
-the Split menu case), eat to it instead, such as with Gorge. Reading the value works.
+The debugger's Eaten Food Timer control doesn't stick in multiplayer: a changed value goes back. To get a high timer (e.g.
+for [case 6](#case-6-split-menu)), eat to it instead, such as with Gorge. Reading the value works.
 
 Vanilla sound bug, not a mod bug (see `pz-tools\docs\PZ-NOTES.md`): opening a can while depressed takes longer but the
 sound stays the same length. Some eating sounds, such as canned chili's, are quiet and can't be heard at low Sound
 Volume: test sounds with Sound Volume above 50%.
 
-| # | Case | Last run |
-|---|---|---|
-| 1 | **No errors.** Joining shows no Lua errors in either console. Search for `SnackDineGorge`, `ERROR`, and `tried to call nil`. | 2026-12-24 |
-| 2 | **No sandbox page.** The Sandbox Options page, viewed from the client in admin, has no Snack, Dine, Gorge page, and the server console shows no error about one. | 2026-12-21 |
-| 3 | **Snack limit.** Turn Fixed Portions off first: it ignores the Snack limit. With the Snack limit at 5, Snack's tooltip reads `Hunger: -5`, not `-10`, and Snack eats 5. Set it to 0 and apply, without restarting: at high hunger, Snack eats your hunger down to 0. | 2026-12-24 |
-| 4 | **Odd fraction accepted.** Eat Dine and note its tooltip value N. Hunger drops by about N, and the item loses about N. Relog: the item still shows the reduced amount, not snapped to ¼ / ½ / all and not refilled. | 2026-12-20 |
-| 5 | **Timer.** After Dine the Eaten Food Timer is about 2400 (±300) and no moodle shows. After Gorge it is about 7900 and Full to Bursting shows. Relog: the moodle and timer are still there. | 2026-12-20 |
-| 6 | **Split menu.** At hunger 0 with the timer at 2400 or more, the menu shows Gorge and Light Gorge only. | 2026-12-20 |
-| 7 | **Consume label.** At high hunger with a small item, the only option reads Consume and eats all of it. | 2026-12-20 |
-| 8 | **Open and Eat.** On an unopened can, Open and Eat → Dine opens the can and eats Dine's amount. Relog: an opened can with the remainder is left in your inventory. | 2026-12-20 |
-| 9 | **Cancel mid-bite.** On a full item (e.g. a freshly opened can), start Gorge and press Esc halfway. Relog: hunger and the item match what was eaten before the cancel. On a partly eaten item, canceling an option marked `(all of it)` can still eat all of it: that is vanilla behavior (Eat All does the same), not a mod bug, so don't test the cancel on one. | 2026-12-20 |
-| 10 | **Drinkable food.** On Canned Evaporated Milk or a hot drink (an item whose option is "Drink"), the menu shows Chug / Gulp / Sip with the same amounts. | 2026-12-20 |
-| 11 | **Stuffed block.** While Stuffed, vanilla still blocks eating. The menu either doesn't appear or is greyed out, the same as without the mod. | 2026-12-20 |
-| 12 | **Taste.** Listed last; its tooltip reads `Hunger: -1`. It takes about 14.5 s (3 eating loops), finishes normally, and the item's shown hunger drops by 1. Relog: still 1 lower. On drinkable food it takes about 11 s. | 2026-12-20 |
-| 13 | **Taste note.** Taste's tooltip has a second line under `Hunger: -1`: `A slow, savoring nibble.` on food, and `A slow, savoring drink.` on drinkable food (Canned Evaporated Milk, a hot drink). No other option shows it. | 2026-12-20 |
-| 14 | **Taste with Open and Eat.** On an unopened can, Open and Eat → Taste opens the can and eats a token bite. In multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and eats a whole percentage of the can (shown hunger 1 or 2 lower). Both expected. Relog: the opened can keeps the reduced amount. | 2026-12-20 |
-| 15 | **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone. At high hunger, on an item showing exactly the Snack limit (5 in the test setup; eat it down with Taste), the menu is Consume `(all of it)` and Taste only: Snack would leave less than 1 point, which the game eats too, so it is hidden. | 2026-12-24 |
-| 26 | **Open and Drink.** On unopened Canned Evaporated Milk, the option reads Open and Drink, fits the menu, and opens a Chug / Gulp / Sip submenu that works. On Canned Chili it still reads Open and Eat. While Stuffed, the milk's option is grayed out and still reads Open and Drink. Canned Fruit Beverage has neither option until it's opened, which is vanilla. | 2026-12-24 |
-| 27 | **Snack limit on canned chili.** With Fixed Portions off, the Snack limit at 10, and high hunger, a new opened Canned Chili (shows 16) lists Snack `-10`, not `-11`, and eating it leaves the item showing 6. Open and Eat → Snack on an unopened can also reads `-10` and leaves 6. Both still work with the limit at 5: `-5`, leaving 11. | 2026-12-24 |
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 1 | [No errors](#case-1-no-errors) | 2026-12-24 | pass |
+| 2 | [No sandbox page](#case-2-no-sandbox-page) | 2026-12-21 | pass |
+| 3 | [Snack limit](#case-3-snack-limit) | 2026-12-24 | pass |
+| 4 | [Odd fraction accepted](#case-4-odd-fraction-accepted) | 2026-12-20 | pass |
+| 5 | [Timer](#case-5-timer) | 2026-12-20 | pass |
+| 6 | [Split menu](#case-6-split-menu) | 2026-12-20 | pass |
+| 7 | [Consume label](#case-7-consume-label) | 2026-12-20 | pass |
+| 8 | [Open and Eat](#case-8-open-and-eat) | 2026-12-20 | pass |
+| 9 | [Cancel mid-bite](#case-9-cancel-mid-bite) | 2026-12-20 | pass |
+| 10 | [Drinkable food](#case-10-drinkable-food) | 2026-12-20 | pass |
+| 11 | [Stuffed block](#case-11-stuffed-block) | 2026-12-20 | pass |
+| 12 | [Taste](#case-12-taste) | 2026-12-20 | pass |
+| 13 | [Taste note](#case-13-taste-note) | 2026-12-20 | pass |
+| 14 | [Taste with Open and Eat](#case-14-taste-with-open-and-eat) | 2026-12-20 | pass |
+| 15 | [All of it](#case-15-all-of-it) | 2026-12-24 | pass |
+| 26 | [Open and Drink](#case-26-open-and-drink) | 2026-12-24 | pass |
+| 27 | [Snack limit on canned chili](#case-27-snack-limit-on-canned-chili) | 2026-12-24 | pass |
 
-### Fixed Portions
+### Case 1: No errors
+
+1. Join the server.
+2. Search both consoles for `SnackDineGorge`, `ERROR`, and `tried to call nil`.
+
+**Pass:** joining shows no Lua errors in either console.
+
+### Case 2: No sandbox page
+
+1. As admin, open the Sandbox Options page on the client.
+2. Check the server console.
+
+**Pass:** the page has no Snack, Dine, Gorge page, and the server console shows no error about one.
+
+**Results:**
+
+- **2026-12-06 and 2026-12-20, pass** (42.22.2 and 42.23.0): before 0.3.0 the mod had sandbox options, and this case was
+  "Sandbox page": the Sandbox Options page, viewed from the client in admin, shows the values set on the server.
+
+### Case 3: Snack limit
+
+**Setup:** Fixed Portions off (it ignores the Snack limit), and the Snack limit at 5.
+
+1. Open the Eat menu. Snack's tooltip reads `Hunger: -5`, not `-10`.
+2. Eat Snack. It eats 5.
+3. Set the Snack limit to 0 and apply, without restarting.
+4. At high hunger, eat Snack.
+
+**Pass:** at 5, Snack eats 5. At 0, Snack eats your hunger down to 0.
+
+**Results:**
+
+- **2026-12-06 and 2026-12-20, pass** (42.22.2 and 42.23.0): before 0.3.0 the limit was the sandbox option `SnackMax`, and
+  this case was "Sandbox sync": Snack's tooltip reads `Hunger: -5`, not `-10`. If it says -10, the client didn't get the
+  server's SnackMax.
+
+### Case 4: Odd fraction accepted
+
+1. Note Dine's tooltip value N, then eat Dine. Hunger drops by about N, and the item loses about N.
+2. Relog.
+
+**Pass:** the item still shows the reduced amount, not snapped to ¼ / ½ / all and not refilled.
+
+### Case 5: Timer
+
+1. Eat Dine. The Eaten Food Timer is about 2400 (±300) and no moodle shows.
+2. Eat Gorge. The timer is about 7900 and Full to Bursting shows.
+3. Relog.
+
+**Pass:** the moodle and timer are still there.
+
+### Case 6: Split menu
+
+**Setup:** hunger at 0, with the timer at 2400 or more.
+
+1. Open the Eat menu.
+
+**Pass:** the menu shows Gorge, Light Gorge, and Taste only.
+
+### Case 7: Consume label
+
+**Setup:** high hunger and a small item.
+
+1. Open the Eat menu. It shows Consume and Taste, plus Snack if the item holds more than the Snack limit. Dine and Gorge
+   aren't listed.
+2. Eat Consume.
+
+**Pass:** it eats all of the item.
+
+### Case 8: Open and Eat
+
+1. On an unopened can, choose Open and Eat → Dine. It opens the can and eats Dine's amount.
+2. Relog.
+
+**Pass:** an opened can with the remainder is left in your inventory.
+
+### Case 9: Cancel mid-bite
+
+**Setup:** a full item (e.g. a freshly opened can).
+
+1. Start Gorge and press Esc halfway.
+2. Relog.
+
+**Pass:** hunger and the item match what was eaten before the cancel.
+
+**Known limit:** on a partly eaten item, canceling an option marked `(all of it)` can still eat all of it. That is vanilla
+behavior (Eat All does the same), not a mod bug, so don't test the cancel on one.
+
+**Results:**
+
+- **2026-12-20, pass** (42.23.0): on a full item: canceling an option that finishes a partly eaten item can eat all of it,
+  which is vanilla.
+
+### Case 10: Drinkable food
+
+1. Open the menu on Canned Evaporated Milk or a hot drink (an item whose option is "Drink").
+
+**Pass:** the menu shows Chug / Gulp / Sip with the same amounts.
+
+### Case 11: Stuffed block
+
+1. While Stuffed, open the menu on a food item.
+
+**Pass:** vanilla still blocks eating. The menu either doesn't appear or is greyed out, the same as without the mod.
+
+### Case 12: Taste
+
+1. Open the Eat menu. Taste is listed last, and its tooltip reads `Hunger: -1`.
+2. Eat Taste. It takes about 14.5 s (3 eating loops), finishes normally, and the item's shown hunger drops by 1.
+3. Relog. The item's shown hunger is still 1 lower.
+4. Taste a drinkable food. It takes about 11 s.
+
+### Case 13: Taste note
+
+1. Check Taste's tooltip on food. The second line, under `Hunger: -1`, is `A slow, savoring nibble.`
+2. Check it on drinkable food (Canned Evaporated Milk, a hot drink). The second line is `A slow, savoring drink.`
+3. Check the other options' tooltips.
+
+**Pass:** only Taste has the second line.
+
+### Case 14: Taste with Open and Eat
+
+1. On an unopened can, choose Open and Eat → Taste. It opens the can and eats a token bite.
+2. Relog.
+
+**Pass:** the opened can keeps the reduced amount.
+
+**Known limit:** in multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and
+eats a whole percentage of the can (shown hunger 1 or 2 lower). Both expected.
+
+### Case 15: All of it
+
+1. On an item with less left than an option eats (e.g. a nearly finished can), check that option's tooltip. It ends in
+   `(all of it)`.
+2. Eat it. It leaves nothing.
+3. Relog. The item is gone.
+4. Eat an item down with Taste until it shows exactly the Snack limit (5 in the test setup).
+5. At high hunger, open its Eat menu.
+
+**Pass:** the last menu is Consume `(all of it)` and Taste only. Snack would leave less than 1 point, which the game eats
+too, so it is hidden.
+
+### Case 26: Open and Drink
+
+1. Check unopened Canned Evaporated Milk. The option reads Open and Drink, fits the menu, and opens a Chug / Gulp / Sip
+   submenu that works.
+2. Check unopened Canned Chili. The option still reads Open and Eat.
+3. While Stuffed, check Canned Evaporated Milk again. The option is grayed out and still reads Open and Drink.
+
+Canned Fruit Beverage has neither option until it's opened, which is vanilla.
+
+### Case 27: Snack limit on canned chili
+
+**Setup:** Fixed Portions off, the Snack limit at 10, and high hunger.
+
+1. Open the Eat menu on a new opened Canned Chili (shows 16). Snack reads `-10`, not `-11`.
+2. Eat Snack. The item shows 6.
+3. On an unopened can, choose Open and Eat → Snack. It also reads `-10` and leaves 6.
+4. Set the Snack limit to 5 and repeat steps 1 to 3.
+
+**Pass:** both ways work at both limits. At 5, Snack reads `-5` and leaves 11.
+
+## Fixed Portions
 
 Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in multiplayer each client sets it.
 
-| # | Case | Last run |
-|---|---|---|
-| 16 | **Options page.** The page shows Snack limit at 10 with its help text below it, then Fixed Portions (off), three sliders at 10, 25, and 50 with their help text below them, and Reset to defaults. The help text wraps and overlaps nothing. Changes survive a game restart. Change every option and apply, then press Reset to defaults: every control and slider number goes back to its default and Apply turns on. Leave without applying: the changed values are still there. Reset again and apply: the defaults are kept after a game restart. | 2026-12-24 |
-| 17 | **Fixed amounts.** On an item showing more than 50, the menu is Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from food timer. Each one lowers the item's shown hunger by exactly that much. Relog: still lower. | 2026-12-20 |
-| 18 | **Collapse.** On an item showing 18: Dine `-18 (all of it)`, Snack `-10`, Taste. On one showing 8: Snack `-8 (all of it)`, Taste. | 2026-12-20 |
-| 19 | **Sliders.** Set Snack to 5 and apply: Snack's tooltip reads `-5` without restarting. | 2026-12-20 |
-| 20 | **Per player.** In multiplayer, one client with Fixed Portions on and one with it off each see their own menu. With Fixed Portions off on both and different Snack limits (e.g. 5 and 10), each Snack eats its own limit. | 2026-12-24 |
-| 21 | **Drinkable food and Open and Eat.** Canned Evaporated Milk shows Chug / Gulp / Sip with the fixed amounts; Open and Eat on an unopened can shows them sized on the opened can. | 2026-12-20 |
-| 22 | **Off again.** Turning it off brings back the goal-based menu (Consume, Light Gorge, and the Snack limit behave as before). | 2026-12-24 |
-| 23 | **Dangerous uncooked.** With Fixed Portions off, raw Beef (80 hunger) shows Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from food timer: no Consume and no Light Gorge. Set the Snack slider to 5: Snack reads `-5`. Cooked Beef shows the usual goal-based menu. | 2026-12-20 |
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 16 | [Options page](#case-16-options-page) | 2026-12-24 | pass |
+| 17 | [Fixed amounts](#case-17-fixed-amounts) | 2026-12-20 | pass |
+| 18 | [Collapse](#case-18-collapse) | 2026-12-20 | pass |
+| 19 | [Sliders](#case-19-sliders) | 2026-12-20 | pass |
+| 20 | [Per player](#case-20-per-player) | 2026-12-24 | pass |
+| 21 | [Drinkable food and Open and Eat](#case-21-drinkable-food-and-open-and-eat) | 2026-12-20 | pass |
+| 22 | [Off again](#case-22-off-again) | 2026-12-24 | pass |
+| 23 | [Dangerous uncooked](#case-23-dangerous-uncooked) | 2026-12-20 | pass |
 
-### Both mods together
+### Case 16: Options page
 
-| # | Case | Last run |
-|---|---|---|
-| 24 | **Both menus.** Canned Evaporated Milk shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food) and a Bottle of Whiskey shows sip-gulp-chug's (not a water bottle: auto-drink, on by default, drains it). Neither menu shows duplicate or vanilla options. | 2026-12-24 |
+1. Open the options page. It shows, in this order:
+   - Snack limit at 10, with its help text below it
+   - Fixed Portions (off)
+   - three sliders at 10, 25, and 50, with their help text below them
+   - Reset to defaults
+2. Check the help text. It wraps and overlaps nothing.
+3. Change every option and apply, then restart the game. The changes are still there.
+4. Press Reset to defaults. Every control and slider number goes back to its default, and Apply turns on.
+5. Leave without applying, then open the page again. The changed values are still there.
+6. Press Reset to defaults again and apply, then restart the game.
 
-### With Reishi Balm (Vanilla Fixes)
+**Pass:** the defaults are kept after the restart.
 
-Single player in debug mode, since the Eaten Food Timer control doesn't stick in multiplayer. Load both mods, with Reishi
-Balm 0.10.0 or later. The label depends on the estimated eating time only in a narrow range, so set the values exactly:
+**Results:**
+
+- **2026-12-20, pass** (42.23.0): before the Snack limit, the help text, and Reset to defaults were on the page. The case
+  then checked Fixed Portions (off), three sliders at 10, 25, and 50, and that changes survive a game restart.
+
+### Case 17: Fixed amounts
+
+**Setup:** an item showing more than 50.
+
+1. Open the Eat menu. It is Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from food
+   timer.
+2. Eat each one. It lowers the item's shown hunger by exactly that much.
+3. Relog.
+
+**Pass:** the item's shown hunger is still lower.
+
+### Case 18: Collapse
+
+1. Open the Eat menu on an item showing 18. It is Dine `-18 (all of it)`, Snack `-10`, Taste.
+2. Open it on an item showing 8. It is Snack `-8 (all of it)`, Taste.
+
+### Case 19: Sliders
+
+1. Set Snack to 5 and apply.
+
+**Pass:** Snack's tooltip reads `-5` without restarting.
+
+### Case 20: Per player
+
+**Setup:** multiplayer, with two clients.
+
+1. Turn Fixed Portions on for one client and off for the other. Each sees its own menu.
+2. Turn Fixed Portions off on both, and set different Snack limits (e.g. 5 and 10).
+
+**Pass:** each client's Snack eats its own limit.
+
+**Results:**
+
+- **2026-12-20, pass** (42.23.0): on the non-Steam server with two clients. The case had only step 1 then.
+- **2026-12-24, pass** (42.23.0): on the non-Steam server with two clients.
+
+### Case 21: Drinkable food and Open and Eat
+
+1. Open the menu on Canned Evaporated Milk. It shows Chug / Gulp / Sip with the fixed amounts.
+2. Open Open and Eat on an unopened can. It shows them sized on the opened can.
+
+### Case 22: Off again
+
+1. Turn Fixed Portions off.
+
+**Pass:** the goal-based menu is back (Consume, Light Gorge, and the Snack limit behave as before).
+
+### Case 23: Dangerous uncooked
+
+**Setup:** Fixed Portions off, and raw Beef (80 hunger).
+
+1. Open the Beef's Eat menu. It shows Gorge `-50`, Dine `-25`, Snack `-10`, Taste `-1`, whatever your hunger or health from
+   food timer: no Consume and no Light Gorge.
+2. Set the Snack slider to 5. Snack reads `-5`.
+3. Cook the Beef and open its Eat menu.
+
+**Pass:** cooked Beef shows the usual goal-based menu.
+
+## Both mods together
+
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 24 | [Both menus](#case-24-both-menus) | 2026-12-24 | pass |
+
+### Case 24: Both menus
+
+**Setup:** Snack, Dine, Gorge and Sip, Gulp, Chug both loaded.
+
+1. Open the menu on Canned Evaporated Milk. It shows snack-dine-gorge's Chug / Gulp / Sip (drinkable food).
+2. Open the menu on a Bottle of Whiskey. It shows sip-gulp-chug's. (Not a water bottle: auto-drink, on by default, drains
+   it.)
+
+**Pass:** neither menu shows duplicate or vanilla options.
+
+**Results:**
+
+- **2026-12-20, pass** (42.23.0): with sip-gulp-chug from the Workshop (item 3860099673). The case used a water bottle
+  then, as on 2026-12-06.
+
+## With Reishi Balm (Vanilla Fixes)
+
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 25 | [Label follows Reishi Balm's fix](#case-25-label-follows-reishi-balms-fix) | 2026-12-24 | pass |
+
+### Case 25: Label follows Reishi Balm's fix
+
+The label depends on the estimated eating time only in a narrow range, so set the values exactly.
+
+**Setup:** single player in debug mode, since the Eaten Food Timer control doesn't stick in multiplayer. Load both mods,
+with Reishi Balm 0.10.0 or later and its "Fix: eating all of a partly eaten item" option on (the default).
 
 1. Spawn a Jar of Potatoes (Open) (`Base.CannedPotato_Open`), and in Edit Item set its hunger to `-1` (100 hunger).
 2. Turn on Fixed Portions with its Gorge slider at 80, eat Gorge (the jar now shows 20), then turn Fixed Portions off.
 3. In the debugger, set Hunger to 0.20 and the Eaten Food Timer to 1500, then open the jar's Eat menu within 10 seconds.
-   The timer drains 48 a second: set both again before each try.
+   The timer drains 48 a second: set both again before each try. The menu is Gorge `-20 (all of it)`, Snack, Taste.
+4. Turn the option off and restart the game, or load the game without Reishi Balm.
+5. Repeat step 3. The first option reads Dine `-20 (all of it)` instead.
 
-| # | Case | Last run |
-|---|---|---|
-| 25 | **Label follows Reishi Balm's fix.** With its "Fix: eating all of a partly eaten item" option on (the default), the menu is Gorge `-20 (all of it)`, Snack, Taste. With the option off (restart the game after changing it), or without Reishi Balm, the first option reads Dine `-20 (all of it)` instead. No Lua errors in any of them. | 2026-12-24 |
+**Pass:** the label changes as above, with no Lua errors in any of them.
+
+**Results:**
+
+- **2026-12-24, pass** (42.23.0): in single player, with Reishi Balm 0.12.0.
 
 ## Results
 
-| Build | Server type | Date | Pass / fail | Notes |
+Every run, oldest first. Notes on a run are under its case. The dedicated server's own Steam build was 26486687 for 42.22.2
+and 27379959 for 42.23.0. The 2026-12-06 run was together with sip-gulp-chug. The 2026-12-24 runs were on 0.4.3 or 0.4.4,
+which differ only in text.
+
+| Build | Server type | Date | Case | Result |
 |---|---|---|---|---|
-| 26486631 (game), 26486687 (server) | Dedicated | 2026-12-06 | Pass | Run together with sip-gulp-chug. |
-| 27379912 (game), 27379959 (server) | Dedicated | 2026-12-20 | Pass | All cases. Case 20 on the non-Steam server with two clients. Case 24 with sip-gulp-chug from the Workshop (item 3860099673). Case 9 on a full item: canceling an option that finishes a partly eaten item can eat all of it, which is vanilla. |
-| 27379912 (game), 27379959 (server) | Dedicated | 2026-12-24 | Pass | Cases 1, 3, 15, 16, 20, 22, and 24 to 27, on 0.4.3 or 0.4.4, which differ only in text. Case 20 on the non-Steam server with two clients. Case 25 in single player, with Reishi Balm 0.12.0. |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 1 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 2 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 3 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 4 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 5 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 6 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 7 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 8 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 9 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 10 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 11 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 12 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 14 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 15 | pass |
+| 42.22.2 (Steam build 26486631) | Dedicated | 2026-12-06 | 24 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 1 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 2 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 3 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 4 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 5 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 6 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 7 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 8 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 9 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 10 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 11 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 12 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 13 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 14 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 15 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 16 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 17 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 18 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 19 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-20 | 20 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 21 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 22 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 23 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-20 | 24 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-21 | 1 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-21 | 2 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 1 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 3 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 27 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 15 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 26 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 24 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 16 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-24 | 20 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 22 | pass |
+| 42.23.0 (Steam build 27379912) | Single player | 2026-12-24 | 25 | pass |
 
 ## If something fails
 

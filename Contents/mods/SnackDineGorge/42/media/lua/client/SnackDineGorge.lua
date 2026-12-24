@@ -88,6 +88,8 @@ local WELL_FED_TOP_MULTIPLE = 2
 
 -- Overshoot so float rounding can't leave hunger a hair above 0.
 local HUNGER_EPSILON = 0.002
+-- Overshoot on the Snack limit (0.001 points), for items a hair under a whole number of points.
+local CAP_EPSILON = 0.00001
 -- Smallest bite, in hunger. Vanilla hides portions smaller than about 1 hunger point.
 local MIN_BITE = 0.01
 -- Options that eat within this fraction of each other count as the same.
@@ -103,6 +105,42 @@ end
 -- Effective hunger the item still holds (positive number).
 local function hungerLeft(food)
     return math.abs(food:getHungerChange())
+end
+
+-- Round to the nearest 32-bit float, as Java float arithmetic does. (Lua numbers are doubles;
+-- the product of a float and 100 is exact in a double, so this reproduces Java's result.)
+local function toFloat(x)
+    if x == 0 then return 0 end
+    local a = math.abs(x)
+    local e = math.floor(math.log(a) / math.log(2))
+    if 2 ^ e > a then e = e - 1 elseif 2 ^ (e + 1) <= a then e = e + 1 end
+    local ulp = 2 ^ (e - 23)
+    -- Round half to even, like Java.
+    local q = a / ulp
+    local whole = math.floor(q)
+    local rest = q - whole
+    if rest > 0.5 or (rest == 0.5 and whole % 2 == 1) then whole = whole + 1 end
+    local r = whole * ulp
+    if x < 0 then return -r end
+    return r
+end
+
+-- Hunger points the game shows for an item with `hunger` effective hunger left (positive):
+-- Food.DoTooltip does (int)(getHungerChange() * 100) in float, which drops the fraction.
+local function shownPoints(hunger)
+    return math.floor(toFloat(hunger * 100))
+end
+
+-- Hunger to eat so the item shows `points` less (the whole item if it shows no more than that).
+-- It leaves the item halfway between two shown values, so float rounding in the display can't
+-- make it show one more or one less than asked. For 1 point that eats 0.5 to 1.5: from a fresh
+-- 8.7 it eats 1.2 (8.7 -> 7.5, shown 8 -> 7), then 1 each time after. The game still eats the
+-- whole item if less than 1 point would be left.
+local function pointsBite(food, points)
+    local left = hungerLeft(food)
+    local shown = shownPoints(left)
+    if points >= shown then return left end
+    return math.max(0, left - (shown - points + 0.5) / 100)
 end
 
 -- Fraction of what is left that a bite of `bite` hunger takes (0..1).
@@ -160,10 +198,13 @@ function SnackDineGorge.computeBites(playerObj, food, leadTicks)
     -- Snack: toward hunger 0, capped. (Not tied to hunger moodle levels: that made Snack
     -- shrink to a crumb just past each threshold.)
     if hunger > 0 then
-        local bite = hunger + HUNGER_EPSILON
+        local bite = math.max(MIN_BITE, hunger + HUNGER_EPSILON)
         local cap = snackLimit() -- 0 means no cap
-        if cap > 0 then bite = math.min(bite, cap / 100) end
-        bites.snack = math.max(MIN_BITE, bite)
+        -- Make the item's shown hunger drop by the cap, no more and no less. pointsBite: exactly 10 off 16 points
+        -- leaves 5.9999998 in float, which shows as 5. CAP_EPSILON: 53 points is 52.999996 in float and shows as 52,
+        -- so exactly 1 off can leave it still showing 52.
+        if cap > 0 then bite = math.min(bite, cap / 100 + CAP_EPSILON, pointsBite(food, cap)) end
+        bites.snack = bite
     end
 
     -- perHunger is how many health from food timer ticks one whole unit of hunger eaten adds (13000).
@@ -235,30 +276,6 @@ function SnackDineGorge.computeBites(playerObj, food, leadTicks)
     end
 
     return bites
-end
-
--- Round to the nearest 32-bit float, as Java float arithmetic does. (Lua numbers are doubles;
--- the product of a float and 100 is exact in a double, so this reproduces Java's result.)
-local function toFloat(x)
-    if x == 0 then return 0 end
-    local a = math.abs(x)
-    local e = math.floor(math.log(a) / math.log(2))
-    if 2 ^ e > a then e = e - 1 elseif 2 ^ (e + 1) <= a then e = e + 1 end
-    local ulp = 2 ^ (e - 23)
-    -- Round half to even, like Java.
-    local q = a / ulp
-    local whole = math.floor(q)
-    local rest = q - whole
-    if rest > 0.5 or (rest == 0.5 and whole % 2 == 1) then whole = whole + 1 end
-    local r = whole * ulp
-    if x < 0 then return -r end
-    return r
-end
-
--- Hunger points the game shows for an item with `hunger` effective hunger left (positive):
--- Food.DoTooltip does (int)(getHungerChange() * 100) in float, which drops the fraction.
-local function shownPoints(hunger)
-    return math.floor(toFloat(hunger * 100))
 end
 
 -- Whether eating `fraction` of what is left finishes the item. Eat() eats the rest too when
@@ -414,18 +431,6 @@ function SnackDineGorge.onOpenAndEat(items, percentage, player, openingRecipe, e
 end
 
 -- Taste ------------------------------------------------------------------------------------
-
--- Hunger to eat so the item shows `points` less (the whole item if it shows no more than that).
--- It leaves the item halfway between two shown values, so float rounding in the display can't
--- make it show one more or one less than asked. For 1 point that eats 0.5 to 1.5: from a fresh
--- 8.7 it eats 1.2 (8.7 -> 7.5, shown 8 -> 7), then 1 each time after. The game still eats the
--- whole item if less than 1 point would be left.
-local function pointsBite(food, points)
-    local left = hungerLeft(food)
-    local shown = shownPoints(left)
-    if points >= shown then return left end
-    return math.max(0, left - (shown - points + 0.5) / 100)
-end
 
 -- Hunger a Taste takes: enough that the item shows 1 point less.
 local function tasteBite(food)

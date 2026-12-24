@@ -264,3 +264,15 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** Not recorded. The game's text is already translated.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the label); Claude (the game's text, the grayed-out option)
+
+### Snack limit: stop half a point clear of the rounding boundary
+
+- **Date:** 2026-12-24
+- **Decision:** When the Snack limit applies, Snack eats up to half a point less than the limit if needed, so the item's
+  shown hunger drops by exactly the limit. It never eats more than the limit, apart from 0.001 points for rounding.
+- **Reason:** Exactly 10 off a 16-point Canned Chili leaves 5.9999998 after float rounding, which shows as 5, so Snack
+  read -11. Half a point also absorbs the whole percentage that Open and Eat rounds up to in multiplayer.
+- **Rejected:** Stopping just short of the boundary (about 9.95 for a limit of 10): multiplayer's Open and Eat would
+  still take 11 off the chili. The cost of half a point is that Snack can leave a sliver of hunger when your hunger is
+  just under the limit.
+- **By:** Fungusfriend (found the bug and its cause, accepted the fix); Claude (the approach)

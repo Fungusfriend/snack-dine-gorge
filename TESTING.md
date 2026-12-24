@@ -43,6 +43,7 @@ Volume: test sounds with Sound Volume above 50%.
 | 14 | **Taste with Open and Eat.** On an unopened can, Open and Eat → Taste opens the can and eats a token bite. In multiplayer the server queues this eat itself, so it takes vanilla's short eating time, not 14.5 s, and eats a whole percentage of the can (shown hunger 1 or 2 lower). Both expected. Relog: the opened can keeps the reduced amount. | 2026-12-20 |
 | 15 | **"(all of it)".** On an item with less left than an option eats (e.g. a nearly finished can), that option's tooltip ends in `(all of it)` and eating it leaves nothing. Relog: the item is gone. At high hunger, on an item showing exactly the Snack limit (5 in the test setup; eat it down with Taste), the menu is Consume `(all of it)` and Taste only: Snack would leave less than 1 point, which the game eats too, so it is hidden. | |
 | 26 | **Open and Drink.** On unopened canned milk and canned fruit beverage, the option reads Open and Drink, fits the menu, and opens a Chug / Gulp / Sip submenu that works. On canned chili it still reads Open and Eat. While Stuffed, canned milk's option is grayed out and still reads Open and Drink. | |
+| 27 | **Snack limit on canned chili.** With Fixed Portions off, the Snack limit at 10, and high hunger, a new opened Canned Chili (shows 16) lists Snack `-10`, not `-11`, and eating it leaves the item showing 6. Open and Eat → Snack on an unopened can also reads `-10` and leaves 6. Both still work with the limit at 5: `-5`, leaving 11. | |
 
 ### Fixed Portions
 

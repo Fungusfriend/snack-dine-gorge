@@ -132,8 +132,10 @@ menus and share no code. You can run either one alone, or both together.
 
 Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood`, and `Moodle.Update`:
 
-- **Hunger:** hunger points in the UI are hunger × 100. Snack eats `min(hunger, Snack limit / 100)`, plus a hair so it reaches 0
-  when within the cap. It doesn't follow hunger moodle levels, which would shrink Snack to a crumb just past each threshold.
+- **Hunger:** hunger points in the UI are hunger × 100. Snack eats your hunger plus a hair, so it reaches 0, or
+  the Snack limit if that's less. At the limit it eats up to half a point less when needed, so rounding can't make the
+  item's shown hunger drop by more than the limit. It doesn't follow hunger moodle levels, which would shrink Snack to a
+  crumb just past each threshold.
 - **Food eaten moodles** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that
   drains at a steady rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain
   health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200, and Full to Bursting > 4800. Only Stuffed and Full to

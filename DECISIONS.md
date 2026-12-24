@@ -258,7 +258,7 @@ text, so an emoji or added word would break links to the entry.
 ### Open and Drink for drinks
 
 - **Date:** 2026-12-22
-- **Decision:** When the opened item is a drink (canned milk, canned fruit beverage), the option on the unopened can reads
+- **Decision:** When the opened item is a drink (canned evaporated milk), the option on the unopened can reads
   Open and Drink instead of vanilla's Open and Eat, also when it's grayed out because you're too full. It uses the game's
   own text, `ContextMenu_OpenAndDrink`.
 - **Reason:** Not recorded. The game's text is already translated.

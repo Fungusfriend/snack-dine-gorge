@@ -11,7 +11,7 @@
               middle of Well Fed
       Snack - eat toward hunger 0, at most the Snack limit in hunger points
               (each player's mod option, default 10; 0 means no cap)
-    Food you drink (canned milk, hot drinks, ...) gets the same amounts, labelled Chug,
+    Food you drink (canned evaporated milk, hot drinks, ...) gets the same amounts, labelled Chug,
     Gulp, and Sip. When the largest option eats no more than the character's current
     hunger (the whole item fits within it), it is labelled Consume.
     At hunger 0 with the timer already past Dine's target, Dine and Snack don't apply, so
@@ -312,7 +312,7 @@ local function addTooltip(option, food, fraction, note)
     option.toolTip = tooltip
 end
 
--- Labels for food you eat and for food you drink (canned milk, hot drinks, ...).
+-- Labels for food you eat and for food you drink (canned evaporated milk, hot drinks, ...).
 -- Consume replaces the largest option's label when it eats no more hunger than the
 -- character has, so nothing is eaten past hunger 0. Smaller options stay listed.
 -- When Dine isn't listed (hidden because it would eat the same as the largest option),

@@ -79,7 +79,7 @@ checks for it: the health from food timer counts down while you eat, so the mod 
 shorter time when Reishi Balm's fix is on. Portions are the same either way. Only the largest option's label (Dine or
 Gorge) can differ, when what's left of the item is barely more than your hunger.
 
-Food you drink (canned milk, hot drinks, and so on: items whose menu option is "Drink") gets the same amounts, labelled
+Food you drink (canned evaporated milk, hot drinks, and so on: items whose menu option is "Drink") gets the same amounts, labelled
 **Chug / Gulp / Sip** instead of Gorge / Dine / Snack.
 
 ### Open and Eat
@@ -87,8 +87,9 @@ Food you drink (canned milk, hot drinks, and so on: items whose menu option is "
 Unopened cans get the same options under **Open and Eat**, sized on the opened can the recipe creates. They allow for the
 time spent opening it, since the health from food timer keeps counting down meanwhile.
 
-When what's inside is a drink (canned milk, canned fruit beverage), the option is called **Open and Drink** instead. Vanilla
-calls it Open and Eat for every can.
+When what's inside is a drink, the option is called **Open and Drink** instead; vanilla calls it Open and Eat for every can.
+Canned evaporated milk is the only vanilla can this applies to. Canned fruit beverage has neither option in vanilla, so you
+have to open it first; then it gets Chug, Gulp, and Sip.
 
 This also fixes a vanilla bug in single player: Open and Eat → 1/2 or 1/4 plays the opening and eating animations but eats
 nothing. The recipe's `RecipeCodeOnCreate.openAndEat` divides the eat percentage by 100 as a whole number, so anything under

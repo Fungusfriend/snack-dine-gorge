@@ -276,3 +276,14 @@ text, so an emoji or added word would break links to the entry.
   still take 11 off the chili. The cost of half a point is that Snack can leave a sliver of hunger when your hunger is
   just under the limit.
 - **By:** Fungusfriend (found the bug and its cause, accepted the fix); Claude (the approach)
+
+### Workshop page: no line about laggy connections
+
+- **Date:** 2026-12-24
+- **Decision:** The Workshop page's known issues no longer say that the mod is untested with several players at once or over
+  a laggy connection.
+- **Reason:** Mentioning how the mod might misbehave under a laggy connection is too much information, and might lead
+  readers to think the mod has a fault it doesn't have.
+- **Rejected:** Rewording it to say the mod was tested with two players, but not with more or over a laggy connection
+  (offered by Claude).
+- **By:** Fungusfriend

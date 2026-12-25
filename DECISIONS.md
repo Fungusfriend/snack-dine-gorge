@@ -287,3 +287,13 @@ text, so an emoji or added word would break links to the entry.
 - **Rejected:** Rewording it to say the mod was tested with two players, but not with more or over a laggy connection
   (offered by Claude).
 - **By:** Fungusfriend
+
+### Workshop page: Consume bullet directly above its image
+
+- **Date:** 2026-12-24
+- **Decision:** On the Workshop page, the Consume bullet comes after Open and Eat, directly above the image that shows
+  both.
+- **Reason:** The image came right after the Open and Eat bullet, which read a little confusing: it shows both, but
+  Consume is at its center.
+- **Rejected:** Not recorded
+- **By:** Fungusfriend

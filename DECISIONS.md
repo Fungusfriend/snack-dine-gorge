@@ -297,3 +297,12 @@ text, so an emoji or added word would break links to the entry.
   Consume is at its center.
 - **Rejected:** Not recorded
 - **By:** Fungusfriend
+
+### Workshop page: companion link says "Workshop page"
+
+- **Date:** 2026-12-24
+- **Decision:** The companion line names Sip, Gulp, Chug as plain text, followed by a link with the text "Workshop page".
+- **Reason:** Steam showed the full URL instead of the name when "Sip, Gulp, Chug" was the text of a link to a Steam page.
+  Tests on the live page showed that the text triggers it, not the page it links to.
+- **Rejected:** The name without its commas as the link text (gets the mod's name wrong).
+- **By:** Fungusfriend (wording suggested by Claude)

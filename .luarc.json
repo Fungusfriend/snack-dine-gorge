@@ -3,9 +3,15 @@
     "diagnostics.globals": [
         "CharacterStat",
         "Events",
+        "getCore",
+        "getMouseX",
+        "getMouseY",
+        "getNumActivePlayers",
         "getScriptManager",
         "getSpecificPlayer",
         "getText",
+        "getTextManager",
+        "getTexture",
         "HandcraftLogic",
         "instanceItem",
         "instanceof",
@@ -15,8 +21,12 @@
         "ISInventoryPaneContextMenu",
         "isServer",
         "ISTimedActionQueue",
+        "MoodleType",
         "PZAPI",
+        "Registries",
         "ReishiBalm",
-        "SandboxVars"
+        "SandboxVars",
+        "UIFont",
+        "UIManager"
     ]
 }

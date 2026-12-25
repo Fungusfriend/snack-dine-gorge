@@ -306,3 +306,13 @@ text, so an emoji or added word would break links to the entry.
   Tests on the live page showed that the text triggers it, not the page it links to.
 - **Rejected:** The name without its commas as the link text (gets the mod's name wrong).
 - **By:** Fungusfriend (wording suggested by Claude)
+
+### Option to show the Satiated and Well Fed moodles
+
+- **Date:** 2026-12-25
+- **Decision:** A per-player mod option, off by default, shows the Satiated and Well Fed moodles, which the game tracks but
+  never displays. The mod draws them in the first free slot below the game's moodles, with the game's icon, color, and text.
+- **Reason:** Not recorded. Off by default keeps vanilla's look. The mod draws them itself because the game skips them in
+  Java (`MoodlesUI.update`, build 27379912), where Lua can't change it.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (the option); Claude (off by default, how it's drawn)

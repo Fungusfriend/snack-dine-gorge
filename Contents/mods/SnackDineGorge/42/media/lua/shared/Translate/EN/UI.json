@@ -8,6 +8,8 @@
     "UI_SnackDineGorge_FixedDine": "Fixed Portions: Dine (hunger points)",
     "UI_SnackDineGorge_FixedGorge": "Fixed Portions: Gorge (hunger points)",
     "UI_SnackDineGorge_FixedAmount_help": "How much of the item's hunger each option eats in Fixed Portions. Keep Snack below Dine below Gorge, or the one out of order will be hidden. Food that's dangerous to eat uncooked (raw meat, fish, eggs) always uses these amounts.",
+    "UI_SnackDineGorge_ShowLowerMoodles": "Show Satiated and Well Fed moodles",
+    "UI_SnackDineGorge_ShowLowerMoodles_tooltip": "Shows the two lower food moodles, which the game tracks but never displays. They appear below your other moodles. Stuffed and Full to Bursting are always shown by the game.",
     "UI_SnackDineGorge_ResetDefaults": "Reset to defaults",
     "UI_SnackDineGorge_ResetDefaults_tooltip": "Sets all of this mod's options above back to their defaults. Apply to save them."
 }

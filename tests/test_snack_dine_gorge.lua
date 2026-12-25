@@ -692,6 +692,7 @@ check("MP open and eat: vanilla's OnNewCraft with the eat percentage", #newCraft
 
 -- Fixed Portions --------------------------------------------------------------
 check("without PZAPI, Fixed Portions is off", S.fixedAmounts() == nil)
+check("without PZAPI, the lower moodles are off", S.showLowerMoodles() == false)
 
 -- PZAPI.ModOptions stub: the controls keep their values. page lists what the options page shows, in order.
 local controls, loaded, page, resetButton = {}, 0, {}, {}
@@ -716,10 +717,10 @@ PZAPI = { ModOptions = {
 } }
 dofile(root .. "/client/SnackDineGorgeOptions.lua")
 check("options registered", controls.SnackLimit ~= nil and controls.FixedPortions ~= nil and controls.FixedSnack ~= nil
-    and controls.FixedDine ~= nil and controls.FixedGorge ~= nil)
-check("options page: help under the Snack limit and the amounts, then the reset button", table.concat(page, ",") ==
+    and controls.FixedDine ~= nil and controls.FixedGorge ~= nil and controls.ShowLowerMoodles ~= nil)
+check("options page: help under the Snack limit and the amounts, then the moodles and the reset button", table.concat(page, ",") ==
     "SnackLimit,UI_SnackDineGorge_SnackLimit_help,FixedPortions,FixedSnack,FixedDine,FixedGorge,"
-    .. "UI_SnackDineGorge_FixedAmount_help,ResetDefaults")
+    .. "UI_SnackDineGorge_FixedAmount_help,ShowLowerMoodles,ResetDefaults")
 check("sliders: no tooltip, which the game never shows", controls.SnackLimit.tooltip == nil
     and controls.FixedSnack.tooltip == nil and controls.FixedDine.tooltip == nil and controls.FixedGorge.tooltip == nil)
 
@@ -736,13 +737,20 @@ for _, id in ipairs({ "SnackLimit", "FixedSnack", "FixedDine", "FixedGorge" }) d
 end
 controls.FixedPortions.value = true
 controls.FixedPortions.element = { selected = { true }, setSelected = function(self, i, v) self.selected[i] = v end }
+controls.ShowLowerMoodles.value = true
+controls.ShowLowerMoodles.element = { selected = { true }, setSelected = controls.FixedPortions.element.setSelected }
 resetButton.onclick(nil, {}) -- ISButton calls onclick(target, button, ...); the mod sets no target
 check("reset: every control back to its default", controls.SnackLimit.element.currentValue == 10
     and controls.FixedSnack.element.currentValue == 10 and controls.FixedDine.element.currentValue == 25
-    and controls.FixedGorge.element.currentValue == 50 and controls.FixedPortions.element.selected[1] == false)
+    and controls.FixedGorge.element.currentValue == 50 and controls.FixedPortions.element.selected[1] == false
+    and controls.ShowLowerMoodles.element.selected[1] == false)
 check("reset: Apply turned on", pageChanged)
 check("reset: saved values unchanged until applied", controls.SnackLimit.value == 77 and controls.FixedSnack.value == 77
-    and controls.FixedDine.value == 77 and controls.FixedGorge.value == 77 and controls.FixedPortions.value == true)
+    and controls.FixedDine.value == 77 and controls.FixedGorge.value == 77 and controls.FixedPortions.value == true
+    and controls.ShowLowerMoodles.value == true)
+check("lower moodles: on when ticked", S.showLowerMoodles() == true)
+controls.ShowLowerMoodles.value = false
+check("lower moodles: off when not ticked", S.showLowerMoodles() == false)
 controls.SnackLimit.value, controls.FixedPortions.value = 10, false
 controls.FixedSnack.value, controls.FixedDine.value, controls.FixedGorge.value = 10, 25, 50
 

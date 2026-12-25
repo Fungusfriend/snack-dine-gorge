@@ -1,0 +1,169 @@
+-- Copyright (C) 2026 Fungusfriend
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
+-- Offline tests for the Satiated and Well Fed moodles (SnackDineGorgeMoodles.lua): LuaJIT with stubs for the game API,
+-- with parameters from build 27379912's bytecode. They check when, where, and with what the mod draws. Whether it looks
+-- right next to the game's own moodles is for TESTING.md. Run tests/run-tests.ps1.
+local root = arg[1]
+
+local count, fails = 0, 0
+local function check(name, ok)
+    count = count + 1
+    if ok then print("ok   " .. name) else fails = fails + 1; print("FAIL " .. name) end
+end
+local function near(a, b) return type(a) == "number" and math.abs(a - b) < 1e-9 end
+
+-- Stubs ---------------------------------------------------------------------
+local draw
+Events = { OnPreUIDraw = { Add = function(f) draw = f end } }
+
+MoodleType = { FOOD_EATEN = "FoodEaten", HUNGRY = "Hungry", PANIC = "Panic", PAIN = "Pain" }
+local moodleTypes = { MoodleType.HUNGRY, MoodleType.FOOD_EATEN, MoodleType.PANIC, MoodleType.PAIN }
+Registries = { MOODLE_TYPE = { values = function(self)
+    return { size = function() return #moodleTypes end, get = function(_, i) return moodleTypes[i + 1] end }
+end } }
+
+local function newPlayer(levels)
+    local moodles = {}
+    function moodles:getMoodleLevel(moodleType) return levels[moodleType] or 0 end
+    function moodles:getMoodleDisplayString(moodleType) return moodleType .. "_lvl" .. levels[moodleType] end
+    function moodles:getMoodleDescriptionString(moodleType) return moodleType .. "_desc_lvl" .. levels[moodleType] end
+    return { levels = levels, getMoodles = function() return moodles end }
+end
+
+local function newMoodleUI(x, y, size)
+    local ui = { visible = true, size = size, drawn = {}, text = {} }
+    function ui:isVisible() return self.visible end
+    function ui:getX() return x end
+    function ui:getY() return y end
+    function ui:getWidth() return self.size end
+    function ui:DrawTextureColor(tex, dx, dy, r, g, b, a)
+        self.drawn[#self.drawn + 1] = { tex = tex, x = dx, y = dy, r = r, g = g, b = b, a = a }
+    end
+    function ui:DrawTexture(tex, dx, dy, alpha)
+        self.drawn[#self.drawn + 1] = { tex = tex, x = dx, y = dy, a = alpha }
+    end
+    function ui:DrawTextureScaledColor(tex, dx, dy, width, height, r, g, b, a)
+        self.box = { x = dx, y = dy, width = width, height = height }
+    end
+    function ui:DrawTextRight(font, text, dx, dy, r, g, b, alpha) self.text[#self.text + 1] = text end
+    return ui
+end
+
+local players, uis = {}, {}
+local playerCount = 1
+getSpecificPlayer = function(n) return players[n] end
+getNumActivePlayers = function() return playerCount end
+local frameTime = 1000
+UIManager = {
+    getMoodleUI = function(index) return uis[index] end,
+    getMillisSinceLastRender = function() return frameTime end,
+}
+local noTextures = false
+---@return any
+getTexture = function(filename) if noTextures then return nil end return filename end
+getCore = function() return { getGoodHighlitedColor = function()
+    return { getR = function() return 0 end, getG = function() return 1 end, getB = function() return 0.5 end }
+end } end
+UIFont = { Small = "Small" }
+getTextManager = function() return {
+    getFontHeight = function(self, fontID) return 18 end,
+    MeasureStringX = function(self, font, str) return #str end,
+} end
+local mouseX, mouseY = 0, 0
+getMouseX = function() return mouseX end
+getMouseY = function() return mouseY end
+
+local on = true
+SnackDineGorge = { showLowerMoodles = function() return on end }
+dofile(root .. "/client/SnackDineGorgeMoodles.lua")
+
+-- One frame; returns what player 0's display drew.
+local function frame()
+    for _, ui in pairs(uis) do ui.drawn, ui.text, ui.box = {}, {}, nil end
+    draw()
+    return uis[0] and uis[0].drawn or {}
+end
+
+-- When ------------------------------------------------------------------------
+uis[0] = newMoodleUI(1000, 64, 32)
+check("no character (main menu): draws nothing, no error", #frame() == 0)
+players[0] = newPlayer({})
+check("timer empty (level 0): draws nothing", #frame() == 0)
+players[0].levels.FoodEaten = 1
+check("Satiated: background, border, icon", #frame() == 3)
+players[0].levels.FoodEaten = 2
+check("Well Fed: background, border, icon", #frame() == 3)
+players[0].levels.FoodEaten = 3
+check("Stuffed: left to the game", #frame() == 0)
+players[0].levels.FoodEaten = 4
+check("Full to Bursting: left to the game", #frame() == 0)
+players[0].levels.FoodEaten = 1
+on = false
+check("option off: draws nothing", #frame() == 0)
+on = true
+uis[0].visible = false
+check("UI hidden: draws nothing", #frame() == 0)
+uis[0].visible = true
+noTextures = true
+check("images not found: draws nothing, no error", #frame() == 0)
+noTextures = false
+uis[0] = nil
+check("no moodle display: no error", pcall(frame))
+uis[0] = newMoodleUI(1000, 64, 32)
+
+-- What ------------------------------------------------------------------------
+local drawn = frame()
+check("the game's images for the display's size", drawn[1].tex == "media/ui/Moodles/32/_Moodles_BGsolid.png"
+    and drawn[2].tex == "media/ui/Moodles/32/_Moodles_BGoutline.png"
+    and drawn[3].tex == "media/ui/Moodles/32/Status_Hunger.png")
+check("Satiated: a quarter of the way from gray to the good color",
+    near(drawn[1].r, 0.375) and near(drawn[1].g, 0.625) and near(drawn[1].b, 0.5) and drawn[1].a == 1)
+players[0].levels.FoodEaten = 2
+drawn = frame()
+check("Well Fed: halfway to the good color", near(drawn[1].r, 0.25) and near(drawn[1].g, 0.75))
+uis[0].size = 64.0
+check("larger moodle size: its own images", frame()[3].tex == "media/ui/Moodles/64/Status_Hunger.png")
+uis[0].size = 32
+
+-- Where -----------------------------------------------------------------------
+check("no other moodles: top slot", frame()[3].y == 0)
+players[0].levels.Hungry, players[0].levels.Pain = 1, 4
+check("two other moodles: third slot", frame()[3].y == 84 and uis[0].drawn[1].y == 84)
+frameTime = 50
+players[0].levels.Pain = 0
+local y = frame()[3].y
+check("a moodle above ends: slides up, not at once", y > 42 and y < 84)
+for _ = 1, 40 do frame() end
+check("and settles in the second slot", uis[0].drawn[3].y == 42)
+players[0].levels.FoodEaten = 0
+frame()
+players[0].levels.FoodEaten, players[0].levels.Hungry = 1, 0
+check("shown again: starts in its slot", frame()[3].y == 0)
+
+-- Text ------------------------------------------------------------------------
+players[0].levels.Hungry = 1
+frameTime = 1000
+frame()
+check("mouse elsewhere: no text", #uis[0].text == 0)
+mouseX, mouseY = 1010, 64 + 42 + 5
+frame()
+check("mouse on the moodle: the game's name and description",
+    table.concat(uis[0].text, ",") == "FoodEaten_lvl1,FoodEaten_desc_lvl1" and uis[0].box ~= nil)
+check("text box ends left of the moodle", uis[0].box.x + uis[0].box.width < 0)
+mouseY = 64 + 5
+frame()
+check("mouse on the moodle above: no text", #uis[0].text == 0)
+mouseX, mouseY = 990, 64 + 42 + 5
+frame()
+check("mouse left of the moodle: no text", #uis[0].text == 0)
+
+-- Split screen ------------------------------------------------------------------
+playerCount = 2
+players[1] = newPlayer({ FoodEaten = 2, Panic = 1, Pain = 1 })
+uis[1] = newMoodleUI(2000, 64, 32)
+frame()
+check("split screen: each player's own moodle and slot", uis[0].drawn[3].y == 42 and uis[1].drawn[3].y == 84)
+
+print(string.format("%d/%d passed", count - fails, count))
+os.exit(fails == 0 and 0 or 1)

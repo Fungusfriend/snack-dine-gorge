@@ -312,8 +312,9 @@ text, so an emoji or added word would break links to the entry.
 - **Date:** 2026-12-25
 - **Decision:** A per-player mod option, off by default, shows the Satiated and Well Fed moodles, which the game tracks but
   never displays. The mod draws them in the first free slot below the game's moodles, with the game's icon, color, and text.
-- **Reason:** Not recorded. Off by default keeps vanilla's look. The mod draws them itself because the game skips them in
-  Java (`MoodlesUI.update`, build 27379912), where Lua can't change it.
+- **Reason:** The moodles can help demonstrate what the mod does, and they also provide useful information to players.
+  Off by default because it goes beyond the main intent of the mod. The mod draws them itself because the game skips
+  them in Java (`MoodlesUI.update`, build 27379912), where Lua can't change it.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the option); Claude (off by default, how it's drawn)
 

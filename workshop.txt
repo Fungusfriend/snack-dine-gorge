@@ -44,6 +44,7 @@ description=[list]
 description=[*]Build 42.
 description=[*]Safe to add to an existing save. It saves nothing on items or characters, so removing it just brings back vanilla's menu. Its options stay in each player's mod options file.
 description=[*]Replaces vanilla's Eat submenu, including Open and Eat's. Mods that change the same menus may conflict.
+description=[*]Compatible with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795]Moodle Framework[/url], but doesn't require it. This mod's Satiated and Well Fed moodles go below Moodle Framework's.
 description=[*]Companion to Sip, Gulp, Chug ([url=https://steamcommunity.com/sharedfiles/filedetails/?id=3860099673]Workshop page[/url]), which does the same for drinking liquids. Each works with or without the other.
 description=[/list]
 description=
@@ -53,9 +54,9 @@ description=[img]https://raw.githubusercontent.com/Fungusfriend/snack-dine-gorge
 description=
 description=[h2]Known issues and limitations[/h2]
 description=[list]
-description=[*]The game tracks the Satiated and Well Fed moodles but only shows Stuffed and Full to Bursting. This is vanilla. Turn on the option above to see them.
 description=[*]Canceling an option that finishes a partly eaten item can still eat all of it. This is vanilla: Eat > All does the same.
 description=[*]In multiplayer, Open and Eat > Taste takes vanilla's short eating time and may eat 1 or 2 hunger.
+description=[*]With Satiated and Well Fed shown, when you go from Stuffed to Well Fed and vice versa, the moodle slides in from the bottom instead of just wiggling.
 description=[/list]
 description=
 description=[h2]Credits[/h2]

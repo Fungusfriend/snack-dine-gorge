@@ -306,10 +306,10 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 | # | Case | Last run | Last result |
 |---|---|---|---|
-| 28 | [Lower moodles shown](#case-28-lower-moodles-shown) | | |
-| 29 | [Lower moodles with other moodles](#case-29-lower-moodles-with-other-moodles) | | |
+| 28 | [Minor fullness moodles shown](#case-28-minor-fullness-moodles-shown) | | |
+| 29 | [Minor fullness moodles with other moodles](#case-29-minor-fullness-moodles-with-other-moodles) | | |
 
-### Case 28: Lower moodles shown
+### Case 28: Minor fullness moodles shown
 
 The game's own display never shows Satiated or Well Fed, so the mod draws them. The offline tests stub the drawing, so how it
 looks can only be checked here.
@@ -317,18 +317,21 @@ looks can only be checked here.
 **Setup:** god mode off, Hunger about 20, and a large uncooked item, such as a Can of Oats (`Base.OatsRaw`).
 
 1. With Show Satiated and Well Fed moodles off, eat Dine. No food moodle appears.
-2. Turn the option on and apply. The Well Fed moodle appears without a restart, the same size and shape as the game's moodles.
+2. Turn the option on and apply. The Well Fed moodle slides up into place without a restart and without wiggling, the same
+   size and shape as the game's moodles.
 3. Hover over it. "Well Fed" and its description appear to its left, as for the game's moodles.
 4. Change the moodle size in the game's options. The moodle changes size with the others.
-5. Hide the UI. The moodle is hidden too.
+5. Hide the UI. The moodle is hidden too. Show the UI again. The moodle is in its place and doesn't slide in again.
 6. Open a window over the moodle. The window covers it.
-7. Wait until the timer (debugger: Eaten Food Timer) is below 1600. The moodle becomes Satiated, in a grayer green.
-8. Eat Gorge. The game's own Stuffed or Full to Bursting moodle replaces it: there is only one food moodle.
-9. Turn the option off and apply at Satiated or Well Fed. The moodle disappears.
+7. Wait until the timer (debugger: Eaten Food Timer) is below 1600. The moodle becomes Satiated, in a grayer green,
+   and wiggles from side to side for a few seconds, like the game's moodles do.
+8. Eat Dine again. The moodle becomes Well Fed and wiggles.
+9. Eat Gorge. The game's own Stuffed or Full to Bursting moodle slides up and replaces it: there is only one food moodle.
+10. Turn the option off and apply at Satiated or Well Fed. The moodle disappears.
 
 **Pass:** all of the above, and the console shows no error from `SnackDineGorgeMoodles.lua`.
 
-### Case 29: Lower moodles with other moodles
+### Case 29: Minor fullness moodles with other moodles
 
 **Setup:** the option on, and Satiated or Well Fed showing.
 

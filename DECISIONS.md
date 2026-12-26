@@ -316,3 +316,21 @@ text, so an emoji or added word would break links to the entry.
   Java (`MoodlesUI.update`, build 27379912), where Lua can't change it.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (the option); Claude (off by default, how it's drawn)
+
+### Call Satiated and Well Fed the minor fullness moodles
+
+- **Date:** 2026-12-25
+- **Decision:** The code and docs call these two levels the minor fullness moodles, not the lower moodles. The option's label
+  keeps the names the game shows.
+- **Reason:** It's clearer.
+- **Rejected:** Minor fullness moodles.
+- **By:** Fungusfriend (the name); Claude (the label unchanged)
+
+### The minor fullness moodles wiggle and slide in
+
+- **Date:** 2026-12-25
+- **Decision:** The mod animates them itself: a wiggle between Satiated and Well Fed, and a slide-in when the moodle appears,
+  with values matching the game's (`MoodlesUI`, build 27379912). The change of moodle at Stuffed stays a known limit.
+- **Reason:** To match the game's moodles. Its animation is part of its Java display, which skips these two levels.
+- **Rejected:** None recorded.
+- **By:** Fungusfriend (suggested by Claude)

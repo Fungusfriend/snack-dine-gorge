@@ -2,13 +2,16 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 --[[
-    Snack, Dine, Gorge: shows the Satiated and Well Fed moodles (per-player option, SnackDineGorgeOptions.lua,
-    off by default).
+    Snack, Dine, Gorge: shows the minor fullness moodles, Satiated and Well Fed (per-player option,
+    SnackDineGorgeOptions.lua, off by default).
 
     The game tracks both as levels 1 and 2 of the food eaten moodle, but its moodle display (MoodlesUI, Java) skips
     that moodle below level 3 (Stuffed), and Lua can't change that. A skipped moodle takes up no slot, so this file
     draws it in the first free slot, below the moodles the game shows, with the game's own icon, colors, and text.
     From Stuffed on, the game draws the moodle itself and this file draws nothing.
+
+    The game's wiggle and slide-in are part of its display too, so this file animates its moodle itself, to match: a new
+    moodle slides up into its slot, and one that changes level wiggles from side to side.
 
     It draws through the moodle display's own drawing methods, so the position, size, and split screen follow it.
     OnPreUIDraw fires just before the game draws its UI, so windows cover the moodle like they cover the others.
@@ -22,28 +25,45 @@ local MAX_LEVEL = 4
 local SLOT_GAP = 10         -- pixels between two moodles, as in MoodlesUI
 local GRAY = 0.5            -- the game's background color for a moodle, before the good color is mixed in
 local SLIDE_TIME = 200      -- ms; how quickly the moodle moves to a new slot (close to the game's own)
+local SLIDE_IN = 500        -- pixels below its slot where a new moodle starts, as in MoodlesUI
+local WIGGLE_WIDTH = 15.6   -- pixels to each side at full strength; this and the next three match MoodlesUI
+local WIGGLE_SPEED = 0.012  -- radians per ms
+local WIGGLE_FADE = 0.96    -- the share of its strength a wiggle keeps after each WIGGLE_FADE_TIME
+local WIGGLE_FADE_TIME = 33.3 -- ms
+local WIGGLE_END = 0.01     -- the strength at which a wiggle stops
 
--- Where each player's moodle is now, in pixels below the top of the moodle display; nil while it isn't shown.
-local position = {}
+-- Each player's moodle while it's shown, else nil: its level, y (pixels below the top of the moodle display), and
+-- wiggle (strength from 1 down to 0, and angle).
+local shown = {}
 
 -- How many moodles the game is showing for this character, which is also the first free slot (counted from 0).
 local function shownMoodles(moodles)
     local types = Registries.MOODLE_TYPE:values()
-    local shown = 0
+    local number = 0
     for i = 0, types:size() - 1 do
         local moodleType = types:get(i)
-        if moodleType ~= MoodleType.FOOD_EATEN and moodles:getMoodleLevel(moodleType) > 0 then shown = shown + 1 end
+        if moodleType ~= MoodleType.FOOD_EATEN and moodles:getMoodleLevel(moodleType) > 0 then number = number + 1 end
     end
-    return shown
+    return number
 end
 
--- Moves the player's moodle toward its slot, so it slides along when the game's moodles above it come and go.
-local function slideTo(playerNum, target)
-    local y = position[playerNum] or target
-    y = y + (target - y) * math.min(1, UIManager.getMillisSinceLastRender() / SLIDE_TIME)
-    if math.abs(target - y) < 1 then y = target end
-    position[playerNum] = y
-    return math.floor(y)
+-- Moves the moodle toward its slot, so it slides in when it's new, and along when the game's moodles above it come and go.
+local function slide(moodle, target, elapsed)
+    moodle.y = moodle.y + (target - moodle.y) * math.min(1, elapsed / SLIDE_TIME)
+    if math.abs(target - moodle.y) < 1 then moodle.y = target end
+    return math.floor(moodle.y)
+end
+
+-- How far to the side the moodle is drawn, in whole pixels. A change of level starts the wiggle, which then fades out.
+local function wiggle(moodle, level, elapsed)
+    if moodle.level ~= level then
+        moodle.level, moodle.strength, moodle.angle = level, 1, 0
+    end
+    if moodle.strength == 0 then return 0 end
+    moodle.angle = moodle.angle + elapsed * WIGGLE_SPEED
+    moodle.strength = moodle.strength * WIGGLE_FADE ^ (elapsed / WIGGLE_FADE_TIME)
+    if moodle.strength < WIGGLE_END then moodle.strength = 0 end
+    return math.floor(math.sin(moodle.angle) * WIGGLE_WIDTH * moodle.strength + 0.5)
 end
 
 -- The name and description to the left of the moodle, on a dark box, as the game shows them for its own.
@@ -66,10 +86,12 @@ local function drawMoodle(playerNum)
     local character = getSpecificPlayer(playerNum)
     local moodles = character and character:getMoodles()
     local level = moodles and moodles:getMoodleLevel(MoodleType.FOOD_EATEN) or 0
-    if not ui or not ui:isVisible() or level < 1 or level >= STUFFED then
-        position[playerNum] = nil
+    if level < 1 or level >= STUFFED then
+        shown[playerNum] = nil
         return
     end
+    -- Hidden with the rest of the UI: keep the moodle's place, so it doesn't slide in again afterward.
+    if not ui or not ui:isVisible() then return end
 
     -- The display is as wide as one moodle, and the game has a set of images for each size it offers.
     local size = ui:getWidth()
@@ -79,12 +101,16 @@ local function drawMoodle(playerNum)
     local icon = getTexture(folder .. "Status_Hunger.png")
     if not background or not border or not icon then return end
 
-    local y = slideTo(playerNum, shownMoodles(moodles) * (size + SLOT_GAP))
+    local slot = shownMoodles(moodles) * (size + SLOT_GAP)
+    local moodle = shown[playerNum] or { level = level, y = slot + SLIDE_IN, strength = 0, angle = 0 }
+    shown[playerNum] = moodle
+    local elapsed = UIManager.getMillisSinceLastRender()
+    local x, y = wiggle(moodle, level, elapsed), slide(moodle, slot, elapsed)
     local good, share = getCore():getGoodHighlitedColor(), level / MAX_LEVEL
     local function mix(channel) return GRAY + (channel - GRAY) * share end
-    ui:DrawTextureColor(background, 0, y, mix(good:getR()), mix(good:getG()), mix(good:getB()), 1)
-    ui:DrawTexture(border, 0, y, 1)
-    ui:DrawTexture(icon, 0, y, 1)
+    ui:DrawTextureColor(background, x, y, mix(good:getR()), mix(good:getG()), mix(good:getB()), 1)
+    ui:DrawTexture(border, x, y, 1)
+    ui:DrawTexture(icon, x, y, 1)
 
     local mouseX, mouseY = getMouseX() - ui:getX(), getMouseY() - ui:getY()
     if mouseX >= 0 and mouseX < size and mouseY >= y and mouseY < y + size then
@@ -93,8 +119,8 @@ local function drawMoodle(playerNum)
 end
 
 Events.OnPreUIDraw.Add(function()
-    if not SnackDineGorge.showLowerMoodles() then
-        position = {}
+    if not SnackDineGorge.showMinorFullnessMoodles() then
+        shown = {}
         return
     end
     for playerNum = 0, getNumActivePlayers() - 1 do drawMoodle(playerNum) end

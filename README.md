@@ -127,14 +127,17 @@ Once it's cooked, it gets the usual portions.
 
 ### Show Satiated and Well Fed moodles
 
-**Options → Mods → Snack, Dine, Gorge → Show Satiated and Well Fed moodles** (off by default) shows the two lower food
+**Options → Mods → Snack, Dine, Gorge → Show Satiated and Well Fed moodles** (off by default) shows the two minor fullness
 moodles, so you can see when the health from food timer is running and when Dine has left you Well Fed. They use the game's own
-icon, color, name, and description, at your moodle size, and sit below your other moodles. From Stuffed on, the game shows the
-moodle itself. This only changes what's on screen, not eating or healing.
+icon, color, name, and description, at your moodle size, and sit below your other moodles. They slide in when they
+appear and wiggle when the level changes, as the game's do. From Stuffed on, the game shows the moodle itself. This only changes
+what's on screen, not eating or healing.
 
 Known limits:
 
-- The moodle doesn't wiggle when it changes, and it's hidden behind the black screen while you sleep.
+- From Well Fed to Stuffed, the moodle disappears and the game's own slides up from below, since the game treats Stuffed as a
+  new moodle. Going back down, the game's disappears and this one slides up.
+- The moodle is hidden behind the black screen while you sleep.
 - [Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795) puts other mods' moodles in the same
   place, below the game's own, so they can overlap this one (from its code, not tested).
 
@@ -207,8 +210,9 @@ arguments and asks it for its duration, so both sides agree on the time. The Tas
 
 The Satiated and Well Fed moodles are drawn by `media/lua/client/SnackDineGorgeMoodles.lua`. The game's moodle display skips the
 food eaten moodle below Stuffed in Java, where Lua can't change it, and gives it no slot. So on `OnPreUIDraw` the mod counts the
-moodles the game shows and draws this one in the next slot, through the display's own drawing methods. No vanilla function is
-replaced.
+moodles the game shows and draws this one in the next slot, through the display's own drawing methods. The wiggle and slide-in
+belong to the game's display too, so the mod animates its own with the same distances and nearly the same timing. No vanilla
+function is replaced.
 
 The per-player options are in `media/lua/client/SnackDineGorgeOptions.lua`, built with Build 42's `PZAPI.ModOptions`. The game
 reads `ModOptions.ini` when it builds its Options screen; the mod reads it again at `OnGameStart`, so saved values apply before

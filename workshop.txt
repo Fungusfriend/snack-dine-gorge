@@ -26,6 +26,7 @@ description=[img]https://raw.githubusercontent.com/Fungusfriend/snack-dine-gorge
 description=[*][b]Tooltips[/b]: "Hunger: -N" shows how far the item's own hunger will drop, and "(all of it)" marks an option that finishes the item. Options that would eat the same as the one above them are hidden.
 description=[*][b]Light Gorge[/b]: when you're already full, Gorge comes with a smaller Light Gorge (about the middle of Stuffed), so you can still eat a medium amount.
 description=[*][b]Satiated and Well Fed moodles[/b]: optionally shows the two minor fullness moodles, which the game tracks but never displays. Off by default.
+description=[img]https://raw.githubusercontent.com/Fungusfriend/snack-dine-gorge/main/art/MinorFullnessMoodles.png[/img]
 description=[*]Fixes a vanilla bug in single player: Open and Eat 1/2 and 1/4 play the opening and eating animations but eat nothing.
 description=[/list]
 description=

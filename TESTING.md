@@ -409,7 +409,7 @@ with Reishi Balm 0.10.0 or later and its "Fix: eating all of a partly eaten item
 
 | # | Case | Last run | Last result |
 |---|---|---|---|
-| 30 | [Moodle Framework's moodles](#case-30-moodle-frameworks-moodles) | | |
+| 30 | [Moodle Framework's moodles](#case-30-moodle-frameworks-moodles) | 2026-12-26 | pass |
 
 ### Case 30: Moodle Framework's moodles
 
@@ -458,12 +458,15 @@ changed its list.
   with the test moodle on top and both hover texts drawn over each other. 1.1.3 moves this mod's moodle below. The greens didn't
   match either, since this mod used a fixed gray, which 1.1.4 changes. Step 8 and the color checks in steps 2 and 4 were added
   after this run.
+- **2026-12-26, pass** (42.23.0): on 1.1.4, with Moodle Framework 2.8. The moodles don't overlap, and the background follows a
+  changed Reference Color for Backgrounds.
 
 ## Results
 
 Every run, oldest first. Notes on a run are under its case. The dedicated server's own Steam build was 26486687 for 42.22.2
 and 27379959 for 42.23.0. The 2026-12-06 run was together with sip-gulp-chug. The 2026-12-24 runs were on 0.4.3 or 0.4.4,
-which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam) and 1.1.2 (non-Steam).
+which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam) and 1.1.2 (non-Steam),
+and the 2026-12-26 run was on 1.1.4.
 
 | Build | Server type | Date | Case | Result |
 |---|---|---|---|---|
@@ -523,6 +526,7 @@ which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam) and 1.1.2 (
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 28 | pass |
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 29 | pass |
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 30 | fail |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-26 | 30 | pass |
 
 ## If something fails
 

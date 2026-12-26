@@ -30,9 +30,10 @@ Dine and Snack are hidden when they would eat the same as the option above them.
 - The game eats the whole item when less than 1 hunger point would be left. So an option that would leave less than that
   finishes the item, and is hidden when the option above it finishes the item too.
 
-**Satiated and Well Fed don't appear on screen.** The game tracks them, but its moodle display (`MoodlesUI.update()`) never draws
+**Satiated and Well Fed don't appear on screen by default.** The game tracks them, but its moodle display (`MoodlesUI.update()`) never draws
 the food eaten moodle below Stuffed. So Dine shows no moodle. Its effect is hunger at 0 and a full health from food timer, which
-keeps healing you while it drains. Only Stuffed and Full to Bursting are visible.
+keeps healing you while it drains. Only Stuffed and Full to Bursting are visible, unless you turn on
+[Show Satiated and Well Fed moodles](#show-satiated-and-well-fed-moodles).
 
 When the whole item fits within your hunger, Gorge is labelled **Consume** instead, since nothing is eaten past hunger 0.
 Snack can still be listed below it.
@@ -124,6 +125,25 @@ Gorge, Dine, and Snack eat the amounts set on the Fixed Portions sliders (50, 25
 Portions. Eating such food uncooked resets the health from food timer to 0, so there is no timer goal to size Dine or Gorge by.
 Once it's cooked, it gets the usual portions.
 
+### Show Satiated and Well Fed moodles
+
+**Options → Mods → Snack, Dine, Gorge → Show Satiated and Well Fed moodles** (off by default) shows the two minor fullness
+moodles, so you can see when the health from food timer is running and when Dine has left you Well Fed. They use the game's own
+icon, color, name, and description, at your moodle size, and sit below your other moodles. They slide in when they
+appear and wiggle when the level changes, as the game's do. From Stuffed on, the game shows the moodle itself. This only changes
+what's on screen, not eating or healing.
+
+Known limits:
+
+- From Well Fed to Stuffed, the moodle disappears and the game's own slides up from below, since the game treats Stuffed as a
+  new moodle. Going back down, the game's disappears and this one slides up.
+- They're usually not in the same place as Stuffed and Full to Bursting. The game keeps its moodles in a `HashMap`, so their
+  order is arbitrary and can differ between game launches. Lua can't read that order or make room between the game's moodles, so
+  this one always goes below them.
+- The moodle is hidden behind the black screen while you sleep.
+- [Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795) puts other mods' moodles in the same
+  place, below the game's own, so they can overlap this one (from its code, not tested).
+
 ## Companion to Sip, Gulp, Chug
 
 [Sip, Gulp, Chug](https://github.com/Fungusfriend/sip-gulp-chug) does the same for the **Drink** submenu of fluid containers. The two mods touch different
@@ -140,7 +160,7 @@ Taken from `IsoGameCharacter.Eat`, `BodyDamage.JustAteFood`, and `Moodle.Update`
 - **Food eaten moodles** depend on the **health from food timer** (`HealthFromFoodTimer`): a value that eating fills and that
   drains at a steady rate, so it is also the number of ticks left until it empties. While it is above 0 you slowly regain
   health. Satiated means timer > 0, Well Fed > 1600, Stuffed > 3200, and Full to Bursting > 4800. Only Stuffed and Full to
-  Bursting are drawn on screen. Vanilla won't let you start eating while Stuffed.
+  Bursting are drawn on screen by the game. Vanilla won't let you start eating while Stuffed.
 - The health from food timer only fills when a bite leaves hunger at **0**. That bite adds `hunger eaten × 13000` to the timer
   (×2 for cooked food), counting the part that brought hunger down to 0, up to a cap of 11000. The timer goes down 1 per tick (48
   a second).
@@ -168,6 +188,8 @@ The mod has no sandbox options: everything is set by each player.
 - **Fixed Portions**: off by default. See [Fixed Portions](#fixed-portions).
 - **Fixed Portions: Snack / Dine / Gorge**: the fixed amounts, in hunger points. Defaults 10, 25, and 50. Also used for food
   that's dangerous uncooked, even with Fixed Portions off.
+- **Show Satiated and Well Fed moodles**: off by default. See
+  [Show Satiated and Well Fed moodles](#show-satiated-and-well-fed-moodles).
 - **Reset to defaults**: a button that sets all of the options above back to their defaults on the page. Press Apply to
   save them.
 
@@ -189,6 +211,12 @@ changes `getDuration`. It is shared because a multiplayer server rebuilds a time
 arguments and asks it for its duration, so both sides agree on the time. The Taste option runs vanilla's eat code with
 `ISEatFoodAction.new` briefly redirected to it, so the usual preparation (moving the item, masks) still happens.
 
+The Satiated and Well Fed moodles are drawn by `media/lua/client/SnackDineGorgeMoodles.lua`. The game's moodle display skips the
+food eaten moodle below Stuffed in Java, where Lua can't change it, and gives it no slot. So on `OnPreUIDraw` the mod counts the
+moodles the game shows and draws this one in the next slot, through the display's own drawing methods. The wiggle and slide-in
+belong to the game's display too, so the mod animates its own with the same distances and timing. No vanilla
+function is replaced.
+
 The per-player options are in `media/lua/client/SnackDineGorgeOptions.lua`, built with Build 42's `PZAPI.ModOptions`. The game
 reads `ModOptions.ini` when it builds its Options screen; the mod reads it again at `OnGameStart`, so saved values apply before
 that screen is opened.
@@ -207,7 +235,7 @@ The Workshop item changes only when a version is released. Each release is tagge
 ## Testing
 
 See [TESTING.md](TESTING.md) for the multiplayer test cases and results. Offline tests: `.\tests\run-tests.ps1` (needs
-LuaJIT): the portion math with the game stubbed, the translations, and `mod.info`, `workshop.txt`, and the images against
+LuaJIT): the portion math and the moodle drawing with the game stubbed, the translations, and `mod.info`, `workshop.txt`, and the images against
 pz-tools' Workshop page guide.
 
 ## Contributing

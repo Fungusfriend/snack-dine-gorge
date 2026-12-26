@@ -12,6 +12,9 @@
     Snack, Dine, and Gorge eat 10, 25, and 50 points by default. Taste is unchanged.
     Food that is dangerous uncooked always gets these amounts, even with Fixed Portions off.
 
+    Show Satiated and Well Fed moodles (off by default) draws the two food moodles that the game
+    tracks but never shows: see SnackDineGorgeMoodles.lua.
+
     Reset to defaults puts every option above back to its default on the page; like any other
     change there, it is only kept once the player applies it.
 ]]
@@ -22,23 +25,25 @@ local OPTIONS_ID = "SnackDineGorge"
 local FIXED_DEFAULTS = { snack = 10, dine = 25, gorge = 50 }
 local SNACK_LIMIT_DEFAULT = 10
 local FIXED_PORTIONS_DEFAULT = false
+local MINOR_FULLNESS_DEFAULT = false
 local MAX_POINTS = 100
 
----@type any, any, any, table
-local options, fixedPortions, snackLimitSlider, sliders = nil, nil, nil, {}
+---@type any, any, any, any, table
+local options, fixedPortions, minorFullness, snackLimitSlider, sliders = nil, nil, nil, nil, {}
 
 -- The Reset to defaults button. It moves the page's controls, not the saved values, so the page's Apply saves the
--- defaults and Cancel drops them. Moving a slider also updates its number and turns Apply on; ticking the box from Lua
+-- defaults and Cancel drops them. Moving a slider also updates its number and turns Apply on; ticking a box from Lua
 -- doesn't, so the sliders are moved last. Controls only exist (option.element) while the page is built.
 local function resetToDefaults()
     if fixedPortions.element then fixedPortions.element:setSelected(1, FIXED_PORTIONS_DEFAULT) end
+    if minorFullness.element then minorFullness.element:setSelected(1, MINOR_FULLNESS_DEFAULT) end
     if snackLimitSlider.element then snackLimitSlider.element:setCurrentValue(SNACK_LIMIT_DEFAULT) end
     for name, slider in pairs(sliders) do
         if slider.element then slider.element:setCurrentValue(FIXED_DEFAULTS[name]) end
     end
 end
 
--- PZAPI.ModOptions is Build 42's own options API; without it, Fixed Portions stays off.
+-- PZAPI.ModOptions is Build 42's own options API; without it, Fixed Portions and the extra moodles stay off.
 -- The options page never shows a slider's tooltip (a vanilla bug), so the sliders' help is a description line below
 -- them.
 if PZAPI and PZAPI.ModOptions then
@@ -55,6 +60,8 @@ if PZAPI and PZAPI.ModOptions then
     sliders.gorge = options:addSlider("FixedGorge", "UI_SnackDineGorge_FixedGorge", 1, MAX_POINTS, 1,
         FIXED_DEFAULTS.gorge)
     options:addDescription("UI_SnackDineGorge_FixedAmount_help")
+    minorFullness = options:addTickBox("ShowMinorFullnessMoodles", "UI_SnackDineGorge_ShowMinorFullnessMoodles",
+        MINOR_FULLNESS_DEFAULT, "UI_SnackDineGorge_ShowMinorFullnessMoodles_tooltip")
     options:addButton("ResetDefaults", "UI_SnackDineGorge_ResetDefaults", "UI_SnackDineGorge_ResetDefaults_tooltip",
         resetToDefaults)
 
@@ -92,4 +99,9 @@ end
 function SnackDineGorge.fixedAmounts()
     if not (fixedPortions and fixedPortions:getValue()) then return nil end
     return SnackDineGorge.portionAmounts()
+end
+
+-- Whether to draw the Satiated and Well Fed moodles. Without the options API, no.
+function SnackDineGorge.showMinorFullnessMoodles()
+    return minorFullness ~= nil and minorFullness:getValue() == true
 end

@@ -57,7 +57,7 @@
         level 2 or below can push the timer past 3S. That's how Full to Bursting happens.
       * MoodlesUI.update() never draws FoodEaten below level 3: Satiated and Well Fed are
         tracked (getMoodleLevel returns them) but hidden. Only Stuffed and Full to
-        Bursting appear on screen.
+        Bursting appear on screen, unless the player turns the others on (SnackDineGorgeMoodles.lua).
 ]]
 
 require "ISUI/ISInventoryPaneContextMenu"

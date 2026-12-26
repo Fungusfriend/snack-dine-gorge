@@ -214,7 +214,7 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 | # | Case | Last run | Last result |
 |---|---|---|---|
-| 16 | [Options page](#case-16-options-page) | 2026-12-24 | pass |
+| 16 | [Options page](#case-16-options-page) | 2026-12-25 | pass |
 | 17 | [Fixed amounts](#case-17-fixed-amounts) | 2026-12-20 | pass |
 | 18 | [Collapse](#case-18-collapse) | 2026-12-20 | pass |
 | 19 | [Sliders](#case-19-sliders) | 2026-12-20 | pass |
@@ -229,6 +229,7 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
    - Snack limit at 10, with its help text below it
    - Fixed Portions (off)
    - three sliders at 10, 25, and 50, with their help text below them
+   - Show Satiated and Well Fed moodles (off)
    - Reset to defaults
 2. Check the help text. It wraps and overlaps nothing.
 3. Change every option and apply, then restart the game. The changes are still there.
@@ -242,6 +243,7 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 - **2026-12-20, pass** (42.23.0): before the Snack limit, the help text, and Reset to defaults were on the page. The case
   then checked Fixed Portions (off), three sliders at 10, 25, and 50, and that changes survive a game restart.
+- **2026-12-25, pass** (42.23.0): on 1.1.1, the first run with Show Satiated and Well Fed moodles on the page.
 
 ### Case 17: Fixed amounts
 
@@ -301,6 +303,61 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 **Pass:** cooked Beef shows the usual goal-based menu.
 
+## Satiated and Well Fed moodles
+
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 28 | [Minor fullness moodles shown](#case-28-minor-fullness-moodles-shown) | 2026-12-25 | pass |
+| 29 | [Minor fullness moodles with other moodles](#case-29-minor-fullness-moodles-with-other-moodles) | 2026-12-25 | pass |
+
+### Case 28: Minor fullness moodles shown
+
+The game's own display never shows Satiated or Well Fed, so the mod draws them. The offline tests stub the drawing, so how it
+looks can only be checked here.
+
+**Setup:** god mode off, Hunger about 20, and a large uncooked item, such as a Can of Oats (`Base.OatsRaw`).
+
+1. With Show Satiated and Well Fed moodles off, eat Dine. No food moodle appears.
+2. Turn the option on and apply. The Well Fed moodle slides up into place without a restart and without wiggling, as fast as
+   the game's moodles do, and it's the same size and shape.
+3. Hover over it. "Well Fed" and its description appear to its left, as for the game's moodles.
+4. Change the moodle size in the game's options. The moodle changes size with the others.
+5. Hide the UI with the Toggle UI key (Options → Key Bindings → UI, not set by default), with no vehicle or animal nearby. Don't
+   do this step as an admin: a vanilla bug turns the whole screen black instead. The moodle is hidden too. Show the UI again.
+   The moodle is in its place and doesn't slide in again.
+6. Open a window over the moodle. The window covers it.
+7. Wait until the timer (debugger: Eaten Food Timer) is below 1600. The moodle becomes Satiated, in a grayer green,
+   and wiggles from side to side for a few seconds, like the game's moodles do.
+8. Eat Dine again. The moodle becomes Well Fed and wiggles.
+9. Eat Gorge. The game's own Stuffed or Full to Bursting moodle slides up and replaces it: there is only one food moodle.
+10. Turn the option off and apply at Satiated or Well Fed. The moodle disappears.
+
+**Pass:** all of the above, and the console shows no error from `SnackDineGorgeMoodles.lua`.
+
+**Known limit:** the moodle is below the game's moodles, while Stuffed and Full to Bursting can be anywhere among them. See the
+README.
+
+**Results:**
+
+- **2026-12-25, partial pass** (42.23.0): on 1.1.1, as admin. Step 5 couldn't be run because of the vanilla bug. The moodle
+  slid up slower than the game's (about 1.2 s instead of 0.3 s at 120 FPS, from the code), which 1.1.2 changes, so the case has
+  to be run again. Stuffed and Full to Bursting were usually at the top of the list, and this moodle at the bottom.
+- **2026-12-25, pass** (42.23.0): on 1.1.2, step 5 included.
+
+### Case 29: Minor fullness moodles with other moodles
+
+**Setup:** the option on, and Satiated or Well Fed showing.
+
+1. Use the debugger to add two other moodles, such as Panic and Tired. The food moodle moves below them, with the same gap.
+2. Hover over each moodle. Each shows only its own text.
+3. Remove one of the two. The food moodle moves up, and nothing stays overlapped.
+
+**Pass:** the food moodle is always directly below the game's moodles.
+
+**Results:**
+
+- **2026-12-25, pass** (42.23.0): on 1.1.2.
+
 ## Both mods together
 
 | # | Case | Last run | Last result |
@@ -352,7 +409,8 @@ with Reishi Balm 0.10.0 or later and its "Fix: eating all of a partly eaten item
 
 Every run, oldest first. Notes on a run are under its case. The dedicated server's own Steam build was 26486687 for 42.22.2
 and 27379959 for 42.23.0. The 2026-12-06 run was together with sip-gulp-chug. The 2026-12-24 runs were on 0.4.3 or 0.4.4,
-which differ only in text.
+which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam)
+and 1.1.2 (non-Steam).
 
 | Build | Server type | Date | Case | Result |
 |---|---|---|---|---|
@@ -407,6 +465,10 @@ which differ only in text.
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-24 | 20 | pass |
 | 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-24 | 22 | pass |
 | 42.23.0 (Steam build 27379912) | Single player | 2026-12-24 | 25 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-25 | 16 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-25 | 28 | partial pass |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 28 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 29 | pass |
 
 ## If something fails
 

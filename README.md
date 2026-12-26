@@ -142,7 +142,8 @@ Known limits:
   this one always goes below them.
 - The moodle is hidden behind the black screen while you sleep.
 - With [Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795), this one goes below the moodles
-  that other mods add with it. If an update of it changes how it stores them, they can overlap this one again.
+  that other mods add with it, and follows its Reference Color for Backgrounds option, as the game's moodles do. If an update of
+  it changes how it stores its moodles, they can overlap this one again.
 
 ## Companion to Sip, Gulp, Chug
 

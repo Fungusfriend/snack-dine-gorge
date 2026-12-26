@@ -26,7 +26,6 @@ SnackDineGorge = SnackDineGorge or {}
 local STUFFED = 3           -- the first level the game draws itself
 local MAX_LEVEL = 4
 local SLOT_GAP = 10         -- pixels between two moodles, as in MoodlesUI
-local GRAY = 0.5            -- the game's background color for a moodle, before the good color is mixed in
 local SLIDE_LEFT = 0.85     -- the share of the way to its slot a moodle still has to go after each game frame, as in MoodlesUI
 local SLIDE_IN = 500        -- pixels below its slot where a new moodle starts, as in MoodlesUI
 local WIGGLE_WIDTH = 15.6   -- pixels to each side at full strength; this and the next three match MoodlesUI
@@ -130,9 +129,11 @@ local function drawMoodle(playerNum)
     shown[playerNum] = moodle
     local elapsed = UIManager.getMillisSinceLastRender()
     local x, y = wiggle(moodle, level, elapsed), slide(moodle, slot, elapsed)
-    local good, share = getCore():getGoodHighlitedColor(), level / MAX_LEVEL
-    local function mix(channel) return GRAY + (channel - GRAY) * share end
-    ui:DrawTextureColor(background, x, y, mix(good:getR()), mix(good:getG()), mix(good:getB()), 1)
+    -- The game mixes the good color into Color.gray. Read it each time: Moodle Framework changes it (to white by default).
+    local gray, good, share = Color.gray, getCore():getGoodHighlitedColor(), level / MAX_LEVEL
+    local function mix(from, to) return from + (to - from) * share end
+    ui:DrawTextureColor(background, x, y, mix(gray:getRedFloat(), good:getR()), mix(gray:getGreenFloat(), good:getG()),
+        mix(gray:getBlueFloat(), good:getB()), 1)
     ui:DrawTexture(border, x, y, 1)
     ui:DrawTexture(icon, x, y, 1)
 

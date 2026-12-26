@@ -414,15 +414,17 @@ with Reishi Balm 0.10.0 or later and its "Fix: eating all of a partly eaten item
 ### Case 30: Moodle Framework's moodles
 
 [Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795) draws other mods' moodles. It uses
-the same slots below the game's moodles, so this mod counts its moodles and goes below them (checked against its 2.8). It can also change the gray that the game mixes into its moodles' colors, which this mod doesn't follow.
+the same slots below the game's moodles, so this mod counts its moodles and goes below them (checked against its 2.8). It
+also changes the base color of every moodle's background, the game's own included, from gray to white by default (its option
+Reference Color for Backgrounds). This mod reads the same color.
 
 **Setup:** a client in debug mode, for the Lua console, with both mods loaded. For the non-Steam profiles:
 `..\pz-tools\scripts\Link-PzWorkshopMods.ps1 3396446795`, then client A. Show Satiated and Well Fed moodles on, god mode off,
 and Moodle Framework's own options at their defaults. It draws nothing by itself, so the steps make a test moodle.
 
 1. Eat Dine. The Well Fed moodle slides into its slot.
-2. Compare its color with a good moodle of the game's, such as Stuffed after a Gorge. It should be a grayer shade of the same
-   color, not a different one.
+2. Look at its background. With the default white base color, it's a light green (`#80FF80` with the default good color), not a
+   medium green (`#40BF40`).
 3. At Well Fed or Satiated, run this in the Lua console. It adds a moodle with a smiling face to this client until you leave
    the game:
 
@@ -431,7 +433,8 @@ and Moodle Framework's own options at their defaults. It draws nothing by itself
    ```
 
 4. Look at both moodles, then hover over each. The test moodle takes the slot, and the food moodle moves below it. Each can be
-   seen in full and shows only its own text.
+   seen in full and shows only its own text. At Satiated, both have the same green, since both are level 1. At Well Fed, the
+   food moodle's green is stronger.
 5. Use the debugger to add another of the game's moodles, such as Panic, then remove it. Both moodles move, and stay apart.
 6. Eat Gorge. The game's Stuffed or Full to Bursting moodle and the test moodle don't overlap.
 7. Remove the test moodle:
@@ -452,8 +455,9 @@ changed its list.
 **Results:**
 
 - **2026-12-25, fail** (42.23.0): on 1.1.2, with Moodle Framework 2.8. In steps 4 and 5 both moodles were in the same slot,
-  with the test moodle on top and both hover texts drawn over each other. 1.1.3 moves this mod's moodle below. Step 8 was
-  added after this run.
+  with the test moodle on top and both hover texts drawn over each other. 1.1.3 moves this mod's moodle below. The greens didn't
+  match either, since this mod used a fixed gray, which 1.1.4 changes. Step 8 and the color checks in steps 2 and 4 were added
+  after this run.
 
 ## Results
 

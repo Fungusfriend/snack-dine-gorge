@@ -3,6 +3,7 @@
     "diagnostics.globals": [
         "CharacterStat",
         "Events",
+        "getAverageFPS",
         "getCore",
         "getMouseX",
         "getMouseY",

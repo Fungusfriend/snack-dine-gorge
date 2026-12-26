@@ -24,7 +24,7 @@ local STUFFED = 3           -- the first level the game draws itself
 local MAX_LEVEL = 4
 local SLOT_GAP = 10         -- pixels between two moodles, as in MoodlesUI
 local GRAY = 0.5            -- the game's background color for a moodle, before the good color is mixed in
-local SLIDE_TIME = 200      -- ms; how quickly the moodle moves to a new slot (close to the game's own)
+local SLIDE_LEFT = 0.85     -- the share of the way to its slot a moodle still has to go after each game frame, as in MoodlesUI
 local SLIDE_IN = 500        -- pixels below its slot where a new moodle starts, as in MoodlesUI
 local WIGGLE_WIDTH = 15.6   -- pixels to each side at full strength; this and the next three match MoodlesUI
 local WIGGLE_SPEED = 0.012  -- radians per ms
@@ -48,8 +48,10 @@ local function shownMoodles(moodles)
 end
 
 -- Moves the moodle toward its slot, so it slides in when it's new, and along when the game's moodles above it come and go.
+-- The game moves its moodles once per game frame, so they're faster at a higher frame rate. The UI can be drawn less often
+-- than that (the UI FPS option), so this works out how many game frames have passed.
 local function slide(moodle, target, elapsed)
-    moodle.y = moodle.y + (target - moodle.y) * math.min(1, elapsed / SLIDE_TIME)
+    moodle.y = target + (moodle.y - target) * SLIDE_LEFT ^ (elapsed / 1000 * getAverageFPS())
     if math.abs(target - moodle.y) < 1 then moodle.y = target end
     return math.floor(moodle.y)
 end

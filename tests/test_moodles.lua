@@ -55,6 +55,8 @@ local playerCount = 1
 getSpecificPlayer = function(n) return players[n] end
 getNumActivePlayers = function() return playerCount end
 local frameTime = 1000
+local fps = 60
+getAverageFPS = function() return fps end
 UIManager = {
     getMoodleUI = function(index) return uis[index] end,
     getMillisSinceLastRender = function() return frameTime end,
@@ -130,7 +132,7 @@ uis[0].size = 32
 check("no other moodles: top slot", frame()[3].y == 0)
 players[0].levels.Hungry, players[0].levels.Pain = 1, 4
 check("two other moodles: third slot", frame()[3].y == 84 and uis[0].drawn[1].y == 84)
-frameTime = 50
+frameTime = 1000 / 60
 players[0].levels.Pain = 0
 local y = frame()[3].y
 check("a moodle above ends: slides up, not at once", y > 42 and y < 84)
@@ -142,11 +144,24 @@ players[0].levels.FoodEaten = 0
 frame()
 players[0].levels.FoodEaten, players[0].levels.Hungry = 1, 0
 y = frame()[3].y
-check("new moodle: starts far below its slot", y > 300 and y < 500)
+check("new moodle: 15% of the way up after one game frame", y == 425)
 check("new moodle: slides up", frame()[3].y < y)
 check("new moodle: no wiggle", uis[0].drawn[3].x == 0)
 for _ = 1, 40 do frame() end
 check("new moodle: settles in its slot", uis[0].drawn[3].y == 0)
+
+-- The first y of a new moodle, with the game at gameFps and the UI drawn at uiFps.
+local function firstY(gameFps, uiFps)
+    players[0].levels.FoodEaten = 0
+    frame()
+    players[0].levels.FoodEaten = 1
+    fps, frameTime = gameFps, 1000 / uiFps
+    return frame()[3].y
+end
+check("slide: the same step per game frame at 120 FPS", firstY(120, 120) == 425)
+check("slide: UI drawn at half the game's FPS moves two steps", firstY(120, 60) == 361)
+fps, frameTime = 60, 1000 / 60
+for _ = 1, 40 do frame() end
 uis[0].visible = false
 frame()
 uis[0].visible = true

@@ -22,6 +22,7 @@
         "ISInventoryPaneContextMenu",
         "isServer",
         "ISTimedActionQueue",
+        "MF",
         "MoodleType",
         "PZAPI",
         "Registries",

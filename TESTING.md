@@ -405,12 +405,61 @@ with Reishi Balm 0.10.0 or later and its "Fix: eating all of a partly eaten item
 
 - **2026-12-24, pass** (42.23.0): in single player, with Reishi Balm 0.12.0.
 
+## With Moodle Framework
+
+| # | Case | Last run | Last result |
+|---|---|---|---|
+| 30 | [Moodle Framework's moodles](#case-30-moodle-frameworks-moodles) | | |
+
+### Case 30: Moodle Framework's moodles
+
+[Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795) draws other mods' moodles. It uses
+the same slots below the game's moodles, so this mod counts its moodles and goes below them (checked against its 2.8). It can also change the gray that the game mixes into its moodles' colors, which this mod doesn't follow.
+
+**Setup:** a client in debug mode, for the Lua console, with both mods loaded. For the non-Steam profiles:
+`..\pz-tools\scripts\Link-PzWorkshopMods.ps1 3396446795`, then client A. Show Satiated and Well Fed moodles on, god mode off,
+and Moodle Framework's own options at their defaults. It draws nothing by itself, so the steps make a test moodle.
+
+1. Eat Dine. The Well Fed moodle slides into its slot.
+2. Compare its color with a good moodle of the game's, such as Stuffed after a Gorge. It should be a grayer shade of the same
+   color, not a different one.
+3. At Well Fed or Satiated, run this in the Lua console. It adds a moodle with a smiling face to this client until you leave
+   the game:
+
+   ```lua
+   MF.ISMoodle:new("TestMoodle", getPlayer()); local m = MF.getMoodle("TestMoodle"); m:setPicture(1, 1, getTexture("media/ui/Moodles/32/Mood_Happy.png")); m:setTitle(1, 1, "Test moodle"); m:setDescription(1, 1, "From Moodle Framework"); m:setValue(0.65)
+   ```
+
+4. Look at both moodles, then hover over each. The test moodle takes the slot, and the food moodle moves below it. Each can be
+   seen in full and shows only its own text.
+5. Use the debugger to add another of the game's moodles, such as Panic, then remove it. Both moodles move, and stay apart.
+6. Eat Gorge. The game's Stuffed or Full to Bursting moodle and the test moodle don't overlap.
+7. Remove the test moodle:
+
+   ```lua
+   MF.getMoodle("TestMoodle"):setValue(0.5)
+   ```
+
+8. Wait until Satiated or Well Fed is back, then repeat step 3's command and step 7's. The food moodle moves down, then up
+   again.
+
+**Pass:** no two moodles overlap in any step, and the console shows no error from `SnackDineGorgeMoodles.lua` or
+`MF_ISMoodle.lua`.
+
+**If it fails:** look for `can't read Moodle Framework's moodles` in the client's console. It means that an update of that mod
+changed its list.
+
+**Results:**
+
+- **2026-12-25, fail** (42.23.0): on 1.1.2, with Moodle Framework 2.8. In steps 4 and 5 both moodles were in the same slot,
+  with the test moodle on top and both hover texts drawn over each other. 1.1.3 moves this mod's moodle below. Step 8 was
+  added after this run.
+
 ## Results
 
 Every run, oldest first. Notes on a run are under its case. The dedicated server's own Steam build was 26486687 for 42.22.2
 and 27379959 for 42.23.0. The 2026-12-06 run was together with sip-gulp-chug. The 2026-12-24 runs were on 0.4.3 or 0.4.4,
-which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam)
-and 1.1.2 (non-Steam).
+which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam) and 1.1.2 (non-Steam).
 
 | Build | Server type | Date | Case | Result |
 |---|---|---|---|---|
@@ -469,6 +518,7 @@ and 1.1.2 (non-Steam).
 | 42.23.0 (Steam build 27379912) | Dedicated | 2026-12-25 | 28 | partial pass |
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 28 | pass |
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 29 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 30 | fail |
 
 ## If something fails
 

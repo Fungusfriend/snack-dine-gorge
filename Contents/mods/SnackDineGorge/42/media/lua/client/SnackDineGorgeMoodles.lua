@@ -13,6 +13,9 @@
     The game's wiggle and slide-in are part of its display too, so this file animates its moodle itself, to match: a new
     moodle slides up into its slot, and one that changes level wiggles from side to side.
 
+    Moodle Framework (another mod) puts other mods' moodles in the same slots, below the game's. When it's loaded, this
+    file's moodle goes below those too.
+
     It draws through the moodle display's own drawing methods, so the position, size, and split screen follow it.
     OnPreUIDraw fires just before the game draws its UI, so windows cover the moodle like they cover the others.
     Checked against build 27379912 (MoodlesUI, UIManager.render, Moodles).
@@ -45,6 +48,25 @@ local function shownMoodles(moodles)
         if moodleType ~= MoodleType.FOOD_EATEN and moodles:getMoodleLevel(moodleType) > 0 then number = number + 1 end
     end
     return number
+end
+
+-- How many moodles Moodle Framework is showing for this player; 0 without that mod. Its own list is the only way to tell
+-- (MF.MoodlesStorage: player number, then name; checked against its 2.8). If an update of it changes that list so that
+-- reading it fails, this stops trying until the game restarts, and the moodle goes right below the game's.
+local frameworkFailed = false
+local function frameworkMoodles(playerNum)
+    if not MF or not MF.MoodlesStorage or frameworkFailed then return 0 end
+    local ok, number = pcall(function()
+        local count = 0
+        for _, moodle in pairs(MF.MoodlesStorage[playerNum] or {}) do
+            if not moodle.disable and moodle:getLevel() > 0 then count = count + 1 end
+        end
+        return count
+    end)
+    if ok then return number end
+    frameworkFailed = true
+    print("SnackDineGorge: can't read Moodle Framework's moodles, so they may overlap this mod's: " .. tostring(number))
+    return 0
 end
 
 -- Moves the moodle toward its slot, so it slides in when it's new, and along when the game's moodles above it come and go.
@@ -103,7 +125,7 @@ local function drawMoodle(playerNum)
     local icon = getTexture(folder .. "Status_Hunger.png")
     if not background or not border or not icon then return end
 
-    local slot = shownMoodles(moodles) * (size + SLOT_GAP)
+    local slot = (shownMoodles(moodles) + frameworkMoodles(playerNum)) * (size + SLOT_GAP)
     local moodle = shown[playerNum] or { level = level, y = slot + SLIDE_IN, strength = 0, angle = 0 }
     shown[playerNum] = moodle
     local elapsed = UIManager.getMillisSinceLastRender()

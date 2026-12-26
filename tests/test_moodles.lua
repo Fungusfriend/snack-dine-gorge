@@ -226,5 +226,32 @@ uis[1] = newMoodleUI(2000, 64, 32)
 frame()
 check("split screen: each player's own moodle and slot", uis[0].drawn[3].y == 42 and uis[1].drawn[3].y == 84)
 
+-- Moodle Framework --------------------------------------------------------------
+local function frameworkMoodle(level, disable)
+    return { disable = disable, getLevel = function(self) return level end }
+end
+MF = {}
+frame()
+check("Moodle Framework without its list: slot unchanged", uis[0].drawn[3].y == 42)
+MF.MoodlesStorage = {}
+frame()
+check("Moodle Framework, no moodles made: slot unchanged", uis[0].drawn[3].y == 42)
+MF.MoodlesStorage[0] = { A = frameworkMoodle(1, false), B = frameworkMoodle(0, false), C = frameworkMoodle(4, false),
+    D = frameworkMoodle(2, true) }
+frame()
+check("Moodle Framework: below its two shown moodles, not its hidden or disabled ones", uis[0].drawn[3].y == 126)
+check("Moodle Framework: the other player's slot unchanged", uis[1].drawn[3].y == 84)
+MF.MoodlesStorage[0].A = frameworkMoodle(0, false)
+frame()
+check("Moodle Framework: moves up when one of its moodles ends", uis[0].drawn[3].y == 84)
+local realPrint, logged = print, 0
+print = function(...) logged = logged + 1 end
+MF.MoodlesStorage[0].A = {}
+frame()
+frame()
+print = realPrint
+check("Moodle Framework's list changed: right below the game's moodles", uis[0].drawn[3].y == 42)
+check("Moodle Framework's list changed: logged once", logged == 1)
+
 print(string.format("%d/%d passed", count - fails, count))
 os.exit(fails == 0 and 0 or 1)

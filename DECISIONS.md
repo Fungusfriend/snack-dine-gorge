@@ -323,7 +323,7 @@ text, so an emoji or added word would break links to the entry.
 - **Decision:** The code and docs call these two levels the minor fullness moodles, not the lower moodles. The option's label
   keeps the names the game shows.
 - **Reason:** It's clearer.
-- **Rejected:** Minor fullness moodles.
+- **Rejected:** Lower moodles.
 - **By:** Fungusfriend (the name); Claude (the label unchanged)
 
 ### The minor fullness moodles wiggle and slide in
@@ -334,3 +334,12 @@ text, so an emoji or added word would break links to the entry.
 - **Reason:** To match the game's moodles. Its animation is part of its Java display, which skips these two levels.
 - **Rejected:** None recorded.
 - **By:** Fungusfriend (suggested by Claude)
+
+### The minor fullness moodle goes below Moodle Framework's
+
+- **Date:** 2026-12-25
+- **Decision:** When Moodle Framework is loaded, the mod counts the moodles it shows, from its own list, and draws below them.
+  If the list can't be read, the moodle goes right below the game's, as without that mod.
+- **Reason:** Both mods used the same slot, so the moodles and their hover text overlapped (`TESTING.md` case 30).
+- **Rejected:** Leaving the overlap as a known limit, which avoids depending on that mod's internals.
+- **By:** Claude (after Fungusfriend's test)

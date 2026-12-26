@@ -67,6 +67,11 @@ getTexture = function(filename) if noTextures then return nil end return filenam
 getCore = function() return { getGoodHighlitedColor = function()
     return { getR = function() return 0 end, getG = function() return 1 end, getB = function() return 0.5 end }
 end } end
+local function newColor(r, g, b)
+    return { getRedFloat = function() return r end, getGreenFloat = function() return g end,
+        getBlueFloat = function() return b end }
+end
+Color = { gray = newColor(0.5, 0.5, 0.5) }
 UIFont = { Small = "Small" }
 getTextManager = function() return {
     getFontHeight = function(self, fontID) return 18 end,
@@ -124,6 +129,11 @@ check("Satiated: a quarter of the way from gray to the good color",
 players[0].levels.FoodEaten = 2
 drawn = frame()
 check("Well Fed: halfway to the good color", near(drawn[1].r, 0.25) and near(drawn[1].g, 0.75))
+Color.gray = newColor(1, 0.8, 0.6)
+drawn = frame()
+check("base color changed by another mod: mixed from that",
+    near(drawn[1].r, 0.5) and near(drawn[1].g, 0.9) and near(drawn[1].b, 0.55))
+Color.gray = newColor(0.5, 0.5, 0.5)
 uis[0].size = 64.0
 check("larger moodle size: its own images", frame()[3].tex == "media/ui/Moodles/64/Status_Hunger.png")
 uis[0].size = 32
@@ -225,6 +235,33 @@ players[1] = newPlayer({ FoodEaten = 2, Panic = 1, Pain = 1 })
 uis[1] = newMoodleUI(2000, 64, 32)
 frame()
 check("split screen: each player's own moodle and slot", uis[0].drawn[3].y == 42 and uis[1].drawn[3].y == 84)
+
+-- Moodle Framework --------------------------------------------------------------
+local function frameworkMoodle(level, disable)
+    return { disable = disable, getLevel = function(self) return level end }
+end
+MF = {}
+frame()
+check("Moodle Framework without its list: slot unchanged", uis[0].drawn[3].y == 42)
+MF.MoodlesStorage = {}
+frame()
+check("Moodle Framework, no moodles made: slot unchanged", uis[0].drawn[3].y == 42)
+MF.MoodlesStorage[0] = { A = frameworkMoodle(1, false), B = frameworkMoodle(0, false), C = frameworkMoodle(4, false),
+    D = frameworkMoodle(2, true) }
+frame()
+check("Moodle Framework: below its two shown moodles, not its hidden or disabled ones", uis[0].drawn[3].y == 126)
+check("Moodle Framework: the other player's slot unchanged", uis[1].drawn[3].y == 84)
+MF.MoodlesStorage[0].A = frameworkMoodle(0, false)
+frame()
+check("Moodle Framework: moves up when one of its moodles ends", uis[0].drawn[3].y == 84)
+local realPrint, logged = print, 0
+print = function(...) logged = logged + 1 end
+MF.MoodlesStorage[0].A = {}
+frame()
+frame()
+print = realPrint
+check("Moodle Framework's list changed: right below the game's moodles", uis[0].drawn[3].y == 42)
+check("Moodle Framework's list changed: logged once", logged == 1)
 
 print(string.format("%d/%d passed", count - fails, count))
 os.exit(fails == 0 and 0 or 1)

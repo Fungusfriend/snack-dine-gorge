@@ -141,8 +141,9 @@ Known limits:
   order is arbitrary and can differ between game launches. Lua can't read that order or make room between the game's moodles, so
   this one always goes below them.
 - The moodle is hidden behind the black screen while you sleep.
-- [Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795) puts other mods' moodles in the same
-  place, below the game's own, so they can overlap this one (from its code, not tested).
+- With [Moodle Framework](https://steamcommunity.com/sharedfiles/filedetails/?id=3396446795), this one goes below the moodles
+  that other mods add with it, and follows its Reference Color for Backgrounds option, as the game's moodles do. If an update of
+  it changes how it stores its moodles, they can overlap this one again.
 
 ## Companion to Sip, Gulp, Chug
 
@@ -214,7 +215,8 @@ arguments and asks it for its duration, so both sides agree on the time. The Tas
 The Satiated and Well Fed moodles are drawn by `media/lua/client/SnackDineGorgeMoodles.lua`. The game's moodle display skips the
 food eaten moodle below Stuffed in Java, where Lua can't change it, and gives it no slot. So on `OnPreUIDraw` the mod counts the
 moodles the game shows and draws this one in the next slot, through the display's own drawing methods. The wiggle and slide-in
-belong to the game's display too, so the mod animates its own with the same distances and timing. No vanilla
+belong to the game's display too, so the mod animates its own with the same distances and timing. When
+Moodle Framework is loaded, the mod also counts the moodles in its list (`MF.MoodlesStorage`) and goes below them. No vanilla
 function is replaced.
 
 The per-player options are in `media/lua/client/SnackDineGorgeOptions.lua`, built with Build 42's `PZAPI.ModOptions`. The game

@@ -307,7 +307,7 @@ Turn it on in Options → Mods → Snack, Dine, Gorge. It's per player, so in mu
 
 | # | Case | Last run | Last result |
 |---|---|---|---|
-| 28 | [Minor fullness moodles shown](#case-28-minor-fullness-moodles-shown) | 2026-12-25 | pass |
+| 28 | [Minor fullness moodles shown](#case-28-minor-fullness-moodles-shown) | 2026-12-26 | partial pass |
 | 29 | [Minor fullness moodles with other moodles](#case-29-minor-fullness-moodles-with-other-moodles) | 2026-12-25 | pass |
 
 ### Case 28: Minor fullness moodles shown
@@ -343,6 +343,8 @@ README.
   slid up slower than the game's (about 1.2 s instead of 0.3 s at 120 FPS, from the code), which 1.1.2 changes, so the case has
   to be run again. Stuffed and Full to Bursting were usually at the top of the list, and this moodle at the bottom.
 - **2026-12-25, pass** (42.23.0): on 1.1.2, step 5 included.
+- **2026-12-26, partial pass** (42.23.0): on 1.1.4, without Moodle Framework. Only the moodle's color and its place below the
+  game's moodles were checked, since 1.1.3 and 1.1.4 changed how both are worked out. Both are right.
 
 ### Case 29: Minor fullness moodles with other moodles
 
@@ -466,7 +468,7 @@ changed its list.
 Every run, oldest first. Notes on a run are under its case. The dedicated server's own Steam build was 26486687 for 42.22.2
 and 27379959 for 42.23.0. The 2026-12-06 run was together with sip-gulp-chug. The 2026-12-24 runs were on 0.4.3 or 0.4.4,
 which differ only in text. The 2026-12-25 runs were on 1.1.1 (Steam) and 1.1.2 (non-Steam),
-and the 2026-12-26 run was on 1.1.4.
+and the 2026-12-26 runs were on 1.1.4.
 
 | Build | Server type | Date | Case | Result |
 |---|---|---|---|---|
@@ -527,6 +529,7 @@ and the 2026-12-26 run was on 1.1.4.
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 29 | pass |
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-25 | 30 | fail |
 | 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-26 | 30 | pass |
+| 42.23.0 (Steam build 27379912) | Dedicated, non-Steam | 2026-12-26 | 28 | partial pass |
 
 ## If something fails
 

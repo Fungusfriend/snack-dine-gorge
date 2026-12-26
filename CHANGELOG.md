@@ -20,6 +20,15 @@ How versions work:
 The full rules and release steps are in pz-tools'
 [PZ-NOTES.md](https://github.com/Fungusfriend/pz-tools/blob/main/docs/PZ-NOTES.md#house-rules-fungusfriend).
 
+## 1.1.4 (December 26, 2026)
+
+v1.1.4 - New option: see when you're Satiated or Well Fed.
+
+- Vanilla tracks the Satiated and Well Fed moodles but never shows them. Turn on "Show Satiated and Well Fed moodles" in Options > Mods to see them below your other moodles. It's off by default because it goes beyond the main intent of the mod.
+- They look and move like the game's own moodles, with the game's names and descriptions. The game still shows Stuffed and Full to Bursting itself.
+- Works with Moodle Framework: the moodle goes below the ones other mods add with it, and uses its background color setting.
+- Reset to defaults also resets the new option.
+
 ## 1.0.0 (December 24, 2026)
 
 v1.0.0 - First release.
